@@ -50,6 +50,10 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;borde
 /* 밤 11시~아침 6시 */
 .night{--bg:#000;--ink:#8b8378}.night .ph,.night .wx,.night .ev,.night .mu,.night .vol{display:none}
 .night .in{left:0;padding:0;align-items:center;justify-content:center}.night .time{font-size:190px;margin:26px 0 0}
+#dbg{display:none;position:absolute;z-index:9;left:0;top:40%;padding:8px 12px;font-size:15px;line-height:1.5;color:#fff;background:#b3261e;white-space:pre}
+#sa{position:absolute;visibility:hidden;width:0;height:env(safe-area-inset-top);margin-bottom:env(safe-area-inset-bottom)}
+#vh{position:absolute;visibility:hidden;top:0;width:0;height:100vh}
+#fx{position:fixed;visibility:hidden;top:0;bottom:0;width:0}
 /* 세로로 돌렸을 때: 사진(버스)은 위, 나머지는 아래 */
 @media (orientation:portrait){
 .a .ph,.a .bus{width:auto;right:0;bottom:auto;height:44%}
@@ -70,9 +74,11 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;borde
 <div class="mu"><div class="none">재생 중인 음악 없음</div><div class="cv"><svg viewBox="0 0 60 60"><path fill="#d8472b" d="M0 0h60v60H0z"/><circle cx="30" cy="60" r="34" fill="#f3e3c8"/></svg></div><div class="n">재생 중인 곡<small>가수 이름</small></div>
 <button aria-label="이전 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button aria-label="다음 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div>
 <div class="vol"><input id="v" type="range" value="45" aria-label="볼륨"></div></main>
+<div id="dbg"></div><div id="sa"></div><div id="vh"></div><div id="fx"></div>
 <script>
 // 1단계: 예시 데이터. 시각과 화면 전환만 실제로 움직인다.
 var CONFIG={busDays:[1,2,3,4,5],busStart:'7:00',busEnd:'8:00',nightStart:'23:00',nightEnd:'6:00'};
+var VERSION='1.3';
 var MODES=['a day','a am','a day empty','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -90,12 +96,23 @@ function setMode(m){
   current=m;document.body.className=m;play(!/empty/.test(m));
   if(/am/.test(m)){left=260;ago=3}
 }
+// 1단계 확인용 수치. 시계를 눌러 화면을 넘기는 동안만 보인다. 3단계에서 지운다.
+function dbg(show){
+  el('dbg').style.display=show?'block':'none';if(!show)return;
+  var d=document.documentElement,s=getComputedStyle(el('sa'));
+  el('dbg').textContent=['버전 '+VERSION+'  앱 '+!!navigator.standalone,
+    '기기 '+screen.width+'x'+screen.height+'  창 '+innerWidth+'x'+innerHeight+'  바깥 '+outerHeight,
+    '문서 '+d.clientHeight+'/'+d.scrollHeight+'  vh '+el('vh').offsetHeight+'  고정 '+el('fx').offsetHeight,
+    '여백 '+s.height+' '+s.marginBottom+'  스크롤 '+scrollY+'  보정 '+(d.style.getPropertyValue('--h')||'없음'),
+    '사진 아래 '+Math.round(document.querySelector(/am/.test(current)?'.bus':'.in').getBoundingClientRect().bottom)].join('\n');
+}
 function paint(){
   var now=new Date();
   if(preview>=0&&+now>previewEnd)preview=-1;
   setMode(preview>=0?MODES[preview]:autoMode(now));
   el('t').textContent=now.getHours()+':'+p(now.getMinutes());
   el('d').textContent=(now.getMonth()+1)+'월 '+now.getDate()+'일 '+'일월화수목금토'[now.getDay()]+'요일';
+  dbg(preview>=0);
   el('m').textContent=Math.floor(left/60);el('c').className=left>=600?'cnt two':'cnt';
   el('s').textContent=p(left%60);el('ago').textContent=ago;
 }
@@ -103,14 +120,22 @@ function paint(){
 el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+60000;paint()};
 el('v').oninput=function(){this.style.setProperty('--v',this.value+'%')};
 el('pp').onclick=function(){play(!on)};
-// 홈 화면 앱에서만: 실제 화면 높이보다 20px쯤 짧게 잡히면 화면 전체 높이로 맞춘다.
+// 홈 화면 앱에서만: 브라우저가 알려 주는 높이와 상관없이 기기 화면 높이로 맞춘다(화면을 나눠 쓸 때는 제외).
 function fit(){
   var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);
-  var full=innerWidth>innerHeight?a:b,gap=full-innerHeight,r=document.documentElement.style;
-  if(navigator.standalone&&gap>0&&gap<=40)r.setProperty('--h',full+'px');else r.removeProperty('--h');
+  var full=innerWidth>innerHeight?a:b,gap=Math.abs(full-innerHeight),r=document.documentElement.style;
+  if(navigator.standalone&&gap<=40)r.setProperty('--h',full+'px');else r.removeProperty('--h');
   scrollTo(0,0);
 }
 addEventListener('resize',fit);addEventListener('scroll',function(){if(scrollY)scrollTo(0,0)});fit();setTimeout(fit,500);
+// 새 버전이 올라오면 저장된 예전 페이지 대신 새 페이지를 연다.
+function update(){
+  fetch('./?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){
+    var m=x.match(/var VERSION='([^']+)'/);
+    if(m&&m[1]!==VERSION&&location.search!=='?v='+m[1])location.replace('./?v='+m[1]);
+  }).catch(function(){});
+}
+update();document.addEventListener('visibilitychange',function(){if(!document.hidden)update()});
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v'))e.preventDefault()},{passive:false});
 paint();
