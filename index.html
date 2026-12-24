@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="robots" content="noindex">
+<title>가족 대시보드</title><style>
+/* iPadOS 15 Safari용. 카드·테두리·그림자·실시간 흐림을 쓰지 않는다. */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;-webkit-user-select:none;user-select:none;color:var(--ink);background:var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+svg{display:block;fill:currentColor}
+.ph{position:fixed;background:url(sample.jpg) center/cover}
+.date{font-size:20px;font-weight:500}.time{font-weight:500;line-height:.86;letter-spacing:-.055em}
+.wx b{font-weight:500;letter-spacing:-.04em;line-height:1}.wx p{font-size:18px;line-height:1.5}
+.rain{font-weight:600}.air{margin-left:14px}.a .air{display:block;margin:0}
+.cnt{display:flex;align-items:baseline}.sec{margin-left:16px;white-space:nowrap}
+.ev div{display:flex;font-size:19px;line-height:1.75}.ev span{width:104px;color:var(--dim)}.ev b{font-weight:600}
+.mu{display:flex;align-items:center}.cv{width:60px;height:60px;flex:none;border-radius:4px;overflow:hidden}
+.mu .n{flex:1;min-width:0;margin-left:16px;font-size:18px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
+.vol{height:44px;display:flex;align-items:center}
+input{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:linear-gradient(90deg,currentColor var(--v,45%),var(--rule) var(--v,45%));color:inherit}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:10px;background:var(--ink)}
+/* 버스 */
+.bus{position:fixed;display:none;color:#fff}.am .bus{display:block}
+.bh{display:flex;align-items:baseline;font-size:20px;font-weight:500}.bh b{font-size:34px;font-weight:700;margin-right:14px}.bh span{margin-left:auto;font-size:16px;opacity:.75}
+.min{font-weight:600;letter-spacing:-.07em;line-height:.74}.sec{font-size:34px;font-weight:500}
+.nx{font-size:20px;line-height:1.6}.nx b{font-weight:600}
+.rt{position:relative;display:flex;justify-content:space-between;font-size:15px}
+.rt:before{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:rgba(255,255,255,.4)}
+.rt i{font-style:normal;position:relative;padding-top:24px;opacity:.8}.rt i:before{content:"";position:absolute;top:1px;left:0;width:10px;height:10px;border-radius:5px;background:#fff}
+.rt i.me{opacity:1;font-weight:700;text-align:right}.rt i.me:before{left:auto;right:0}
+.rt u{position:absolute;top:-6px;left:47%;width:36px;height:24px;border-radius:12px;background:#ffd84a}
+
+/* 배치: 왼쪽 사진(아침에는 버스), 오른쪽 여백 */
+.a{--ink:#1c2422;--dim:#69736f;--rule:#c3c9c5;--bg:#e6e9e6}
+.a .ph,.a .bus{left:0;top:0;bottom:0;width:600px}
+.a .in{position:fixed;left:600px;right:0;top:0;bottom:0;padding:44px 40px 28px 44px;display:flex;flex-direction:column}
+.a .time{font-size:128px;margin:22px 0 0 -7px}
+.a .wx{margin-top:52px;display:flex;align-items:flex-start}.a .wx b{font-size:58px;width:104px;margin-top:2px;flex:none}
+.a .ev{margin-top:38px}.a .mu{margin-top:auto}.a .mu button{width:46px}.a .mu .n{white-space:nowrap}
+.a .bus{background:#1f4fd8;padding:44px 48px}
+.a .min{font-size:430px;margin:56px 0 0 -22px}.a .two .min{font-size:300px;margin-top:130px}
+.a .nx{position:absolute;left:48px;right:48px;bottom:122px;display:flex;justify-content:space-between}.a .rt{position:absolute;left:48px;right:48px;bottom:44px}
+
+.none{display:none;flex:1;font-size:18px;color:var(--dim)}
+/* 일정도 음악도 없을 때 */
+.empty .ev,.empty .vol,.empty .cv,.empty .mu .n,.empty .mu button:not(#pp){display:none}.empty .none{display:block}
+/* 밤 11시~아침 6시 */
+.night{--bg:#000;--ink:#8b8378}.night .ph,.night .wx,.night .ev,.night .mu,.night .vol{display:none}
+.night .in{left:0;padding:0;align-items:center;justify-content:center}.night .time{font-size:190px;margin:26px 0 0}
+/* 세로로 돌렸을 때: 사진(버스)은 위, 나머지는 아래 */
+@media (orientation:portrait){
+.a .ph,.a .bus{width:auto;right:0;bottom:auto;height:44%}
+.a .in{left:0;top:44%;padding:32px 48px 24px}
+.a .time{font-size:112px;margin-top:16px}.a .wx{margin-top:26px}.a .ev{margin-top:20px}
+.a .min{font-size:240px;margin-top:36px}.a .two .min{font-size:210px;margin-top:52px}
+.night .in{left:0;top:0;padding:0}.night .time{font-size:190px;margin-top:26px}
+}
+</style></head><body>
+<div class="ph"></div>
+<section class="bus"><div class="bh"><b>171</b>독립문 정류장<span><em id="ago" style="font-style:normal">3</em>초 전 갱신</span></div>
+<div class="cnt" id="c"><div class="min" id="m">4</div><div class="sec">분 <span id="s">20</span>초</div></div>
+<div class="nx"><p><b>2번째 전</b> 아현역 출발</p><p>다음 버스 <b>11분</b></p></div>
+<div class="rt"><i>이대역</i><i>웨딩타운</i><i>아현역</i><u></u><i>충정로역</i><i>금화초</i><i class="me">독립문</i></div></section>
+<main class="in"><div class="date" id="d"></div><div class="time" id="t"></div>
+<div class="wx"><b>3°</b><div><p>어제보다 3° 낮아요</p><p>최고 7° 최저 -2°<span class="air">미세먼지 좋음</span></p><p class="rain">15시부터 비, 우산 챙기세요</p></div></div>
+<div class="ev"><div><span>오늘 7:00</span><b>저녁 약속</b></div><div><span>내일</span><b>가족 모임</b></div></div>
+<div class="mu"><div class="none">재생 중인 음악 없음</div><div class="cv"><svg viewBox="0 0 60 60"><path fill="#d8472b" d="M0 0h60v60H0z"/><circle cx="30" cy="60" r="34" fill="#f3e3c8"/></svg></div><div class="n">재생 중인 곡<small>가수 이름</small></div>
+<button aria-label="이전 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button aria-label="다음 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div>
+<div class="vol"><input id="v" type="range" value="45" aria-label="볼륨"></div></main>
+<script>
+// 1단계: 예시 데이터. 시각과 화면 전환만 실제로 움직인다.
+var CONFIG={busDays:[1,2,3,4,5],busStart:'7:00',busEnd:'8:00',nightStart:'23:00',nightEnd:'6:00'};
+var MODES=['a day','a am','a day empty','a night'];
+function el(i){return document.getElementById(i)}
+function p(n){return(n<10?'0':'')+n}
+function mins(s){var a=s.split(':');return a[0]*60+ +a[1]}
+function autoMode(d){
+  var n=d.getHours()*60+d.getMinutes();
+  if(n>=mins(CONFIG.nightStart)||n<mins(CONFIG.nightEnd))return'a night';
+  if(CONFIG.busDays.indexOf(d.getDay())>=0&&n>=mins(CONFIG.busStart)&&n<mins(CONFIG.busEnd))return'a am';
+  return'a day';
+}
+var left=260,ago=3,on=true,current='',preview=-1,previewEnd=0;
+function play(v){on=v;el('pp').querySelector('path').setAttribute('d',v?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z')}
+function setMode(m){
+  if(m===current)return;
+  current=m;document.body.className=m;play(!/empty/.test(m));
+  if(/am/.test(m)){left=260;ago=3}
+}
+function paint(){
+  var now=new Date();
+  if(preview>=0&&+now>previewEnd)preview=-1;
+  setMode(preview>=0?MODES[preview]:autoMode(now));
+  el('t').textContent=now.getHours()+':'+p(now.getMinutes());
+  el('d').textContent=(now.getMonth()+1)+'월 '+now.getDate()+'일 '+'일월화수목금토'[now.getDay()]+'요일';
+  el('m').textContent=Math.floor(left/60);el('c').className=left>=600?'cnt two':'cnt';
+  el('s').textContent=p(left%60);el('ago').textContent=ago;
+}
+// 1단계 확인용: 시계를 누르면 네 화면을 차례로 보고, 1분 뒤 원래대로 돌아간다. 3단계에서 지운다.
+el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+60000;paint()};
+el('v').oninput=function(){this.style.setProperty('--v',this.value+'%')};
+el('pp').onclick=function(){play(!on)};
+// 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
+document.addEventListener('touchmove',function(e){if(e.target!==el('v'))e.preventDefault()},{passive:false});
+paint();
+setInterval(function(){if(left>0)left--;ago=ago>=15?1:ago+1;paint()},1000);
+</script></body></html>
