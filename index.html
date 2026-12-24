@@ -20,8 +20,8 @@ svg{display:block;fill:currentColor}
 .mu{display:flex;align-items:center}.cv{width:60px;height:60px;flex:none;border-radius:4px;overflow:hidden}
 .mu .n{flex:1;min-width:0;margin-left:16px;font-size:18px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
 .vol{height:44px;display:flex;align-items:center}
-input{-webkit-appearance:none;appearance:none;width:100%;height:3px;touch-action:none;background:linear-gradient(90deg,currentColor var(--v,45%),var(--rule) var(--v,45%));color:inherit}
-input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:10px;background:var(--ink);box-shadow:none}
+#v{-webkit-appearance:none;appearance:none;width:100%;height:3px;touch-action:none;background:linear-gradient(90deg,currentColor var(--v,45%),var(--rule) var(--v,45%));color:inherit}
+#v::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:10px;background:var(--ink);box-shadow:none}
 /* 버스 */
 .bus{position:absolute;display:none;color:#fff}.am .bus{display:block}
 .bh{display:flex;align-items:baseline;font-size:20px;font-weight:500}.bh b{font-size:34px;font-weight:700;margin-right:14px}.bh span{margin-left:auto;font-size:16px;opacity:.75}
@@ -54,6 +54,11 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;borde
 #sa{position:absolute;visibility:hidden;width:0;height:env(safe-area-inset-top);margin-bottom:env(safe-area-inset-bottom)}
 #vh{position:absolute;visibility:hidden;top:0;width:0;height:100vh}
 #fx{position:fixed;visibility:hidden;top:0;bottom:0;width:0}
+#set{display:none;position:absolute;z-index:20;left:0;top:0;right:0;bottom:0;padding:48px 64px;background:#e6e9e6;color:#1c2422;font-size:18px;line-height:1.5}
+#set.on{display:block}#set h1{font-size:28px;font-weight:600;margin-bottom:6px}#set label{display:block;margin-top:18px;font-weight:600}
+#set input{display:block;width:100%;height:46px;margin-top:6px;padding:0 12px;font:inherit;color:inherit;background:#fff;border:0;border-radius:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
+#set button{display:inline-block;width:auto;height:48px;padding:0 24px;margin:22px 10px 0 0;font-weight:600}#set #sv{background:#1f4fd8;color:#fff}
+#msg{margin-top:20px;white-space:pre-line}#dbg button{width:auto;height:40px;margin-top:6px;padding:0 14px;background:#fff;color:#b3261e;font-weight:600}
 /* 세로로 돌렸을 때: 사진(버스)은 위, 나머지는 아래 */
 @media (orientation:portrait){
 .a .ph,.a .bus{width:auto;right:0;bottom:auto;height:44%}
@@ -74,11 +79,15 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;borde
 <div class="mu"><div class="none">재생 중인 음악 없음</div><div class="cv"><svg viewBox="0 0 60 60"><path fill="#d8472b" d="M0 0h60v60H0z"/><circle cx="30" cy="60" r="34" fill="#f3e3c8"/></svg></div><div class="n">재생 중인 곡<small>가수 이름</small></div>
 <button aria-label="이전 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button aria-label="다음 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div>
 <div class="vol"><input id="v" type="range" value="45" aria-label="볼륨"></div></main>
-<div id="dbg"></div><div id="sa"></div><div id="vh"></div><div id="fx"></div>
+<div id="dbg"><div id="dt"></div><button id="os">연결 설정</button></div>
+<form id="set" autocomplete="off"><h1>서버 연결</h1><p>이 아이패드에만 저장됩니다. 처음 한 번만 입력하세요.</p>
+<label>웹 앱 주소<input id="su" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+<button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form><div id="sa"></div><div id="vh"></div><div id="fx"></div>
 <script>
 // 1단계: 예시 데이터. 시각과 화면 전환만 실제로 움직인다.
 var CONFIG={busDays:[1,2,3,4,5],busStart:'7:00',busEnd:'8:00',nightStart:'23:00',nightEnd:'6:00'};
-var VERSION='1.3';
+var VERSION='1.4';
 var MODES=['a day','a am','a day empty','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -100,7 +109,7 @@ function setMode(m){
 function dbg(show){
   el('dbg').style.display=show?'block':'none';if(!show)return;
   var d=document.documentElement,s=getComputedStyle(el('sa'));
-  el('dbg').textContent=['버전 '+VERSION+'  앱 '+!!navigator.standalone,
+  el('dt').textContent=['버전 '+VERSION+'  앱 '+!!navigator.standalone,
     '기기 '+screen.width+'x'+screen.height+'  창 '+innerWidth+'x'+innerHeight+'  바깥 '+outerHeight,
     '문서 '+d.clientHeight+'/'+d.scrollHeight+'  vh '+el('vh').offsetHeight+'  고정 '+el('fx').offsetHeight,
     '여백 '+s.height+' '+s.marginBottom+'  스크롤 '+scrollY+'  보정 '+(d.style.getPropertyValue('--h')||'없음'),
@@ -128,6 +137,37 @@ function fit(){
   scrollTo(0,0);
 }
 addEventListener('resize',fit);addEventListener('scroll',function(){if(scrollY)scrollTo(0,0)});fit();setTimeout(fit,500);
+// 서버(Apps Script) 연결. 주소와 비밀 키는 이 기기의 저장 공간에만 둔다.
+var URL_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+function load(){try{return JSON.parse(localStorage.getItem('server'))}catch(e){return null}}
+function api(action,cfg){
+  cfg=cfg||load();
+  if(!cfg)return Promise.reject(new Error('연결 설정이 없습니다'));
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);
+  // 헤더를 붙이지 않아야 브라우저가 사전 확인(CORS preflight)을 보내지 않는다.
+  return fetch(cfg.url,{method:'POST',body:JSON.stringify({key:cfg.key,action:action}),signal:c.signal,credentials:'omit'})
+    .then(function(r){if(!r.ok)throw new Error('서버 응답 '+r.status);return r.json()})
+    .then(function(j){clearTimeout(t);if(!j.ok)throw new Error(j.error==='unauthorized'?'비밀 키가 맞지 않습니다':j.error);return j},
+      function(e){clearTimeout(t);throw e.name==='AbortError'?new Error('20초 안에 응답이 없습니다'):e});
+}
+function openSet(){var c=load();el('su').value=c?c.url:'';el('sk').value='';el('sk').placeholder=c?'저장되어 있음 (바꿀 때만 입력)':'';el('msg').textContent='';el('set').className='on'}
+el('os').onclick=openSet;
+el('sc').onclick=function(){el('set').className=''};
+el('set').onsubmit=function(e){
+  e.preventDefault();
+  var old=load(),cfg={url:el('su').value.trim(),key:el('sk').value.trim()||(old?old.key:'')},m=el('msg'),t0=Date.now(),t1;
+  if(!URL_RE.test(cfg.url)){m.textContent='웹 앱 주소가 맞지 않습니다. https://script.google.com/macros/s/ 로 시작해 /exec 로 끝나야 합니다.';return}
+  if(!cfg.key){m.textContent='비밀 키를 입력해 주세요.';return}
+  document.activeElement.blur();el('sv').disabled=true;m.textContent='연결하는 중…';
+  api('ping',cfg).then(function(){
+    t1=Date.now();localStorage.setItem('server',JSON.stringify(cfg));el('sk').value='';
+    m.textContent='① 서버 연결 성공 ('+((t1-t0)/1000).toFixed(1)+'초), 저장했습니다.\n버스 정보를 부르는 중…';
+    return api('bus',cfg).then(function(b){
+      m.textContent='① 서버 연결 성공 ('+((t1-t0)/1000).toFixed(1)+'초), 저장했습니다.\n② 버스 성공 ('+((Date.now()-t1)/1000).toFixed(1)+'초): '+b.stop+' '+b.route+'번\n이번 버스 '+b.first.message+'\n다음 버스 '+b.second.message;
+    },function(x){m.textContent='① 서버 연결 성공, 저장했습니다.\n② 버스 실패: '+x.message});
+  }).catch(function(x){m.textContent='연결 실패: '+x.message}).then(function(){el('sv').disabled=false});
+};
+if(!load())openSet();
 // 새 버전이 올라오면 저장된 예전 페이지 대신 새 페이지를 연다.
 function update(){
   fetch('./?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){
