@@ -5,12 +5,14 @@
 <title>가족 대시보드</title><style>
 /* iPadOS 15 Safari용. 카드·테두리·그림자·실시간 흐림을 쓰지 않는다. */
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
+/* --h: 홈 화면 앱에서 아래가 상태창만큼 비는 iPadOS 15 문제를 스크립트가 보정한다 */
+html,body{height:100%;height:var(--h,100%)}
+body{position:relative}
 body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;-webkit-user-select:none;user-select:none;color:var(--ink);background:var(--bg)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
 svg{display:block;fill:currentColor}
-.ph{position:fixed;background:url(sample.jpg) center/cover}
-.date{font-size:20px;font-weight:500}.time{font-weight:500;line-height:.86;letter-spacing:-.055em}
+.ph{position:absolute;background:url(sample.jpg) center/cover}
+.date{font-size:20px;font-weight:500}.time{font-weight:500;line-height:.86;letter-spacing:-.04em}
 .wx b{font-weight:500;letter-spacing:-.04em;line-height:1}.wx p{font-size:18px;line-height:1.5}
 .rain{font-weight:600}.air{margin-left:14px}.a .air{display:block;margin:0}
 .cnt{display:flex;align-items:baseline}.sec{margin-left:16px;white-space:nowrap}
@@ -18,10 +20,10 @@ svg{display:block;fill:currentColor}
 .mu{display:flex;align-items:center}.cv{width:60px;height:60px;flex:none;border-radius:4px;overflow:hidden}
 .mu .n{flex:1;min-width:0;margin-left:16px;font-size:18px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
 .vol{height:44px;display:flex;align-items:center}
-input{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:linear-gradient(90deg,currentColor var(--v,45%),var(--rule) var(--v,45%));color:inherit}
-input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:10px;background:var(--ink)}
+input{-webkit-appearance:none;appearance:none;width:100%;height:3px;touch-action:none;background:linear-gradient(90deg,currentColor var(--v,45%),var(--rule) var(--v,45%));color:inherit}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:10px;background:var(--ink);box-shadow:none}
 /* 버스 */
-.bus{position:fixed;display:none;color:#fff}.am .bus{display:block}
+.bus{position:absolute;display:none;color:#fff}.am .bus{display:block}
 .bh{display:flex;align-items:baseline;font-size:20px;font-weight:500}.bh b{font-size:34px;font-weight:700;margin-right:14px}.bh span{margin-left:auto;font-size:16px;opacity:.75}
 .min{font-weight:600;letter-spacing:-.07em;line-height:.74}.sec{font-size:34px;font-weight:500}
 .nx{font-size:20px;line-height:1.6}.nx b{font-weight:600}
@@ -34,7 +36,7 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;borde
 /* 배치: 왼쪽 사진(아침에는 버스), 오른쪽 여백 */
 .a{--ink:#1c2422;--dim:#69736f;--rule:#c3c9c5;--bg:#e6e9e6}
 .a .ph,.a .bus{left:0;top:0;bottom:0;width:600px}
-.a .in{position:fixed;left:600px;right:0;top:0;bottom:0;padding:44px 40px 28px 44px;display:flex;flex-direction:column}
+.a .in{position:absolute;left:600px;right:0;top:0;bottom:0;padding:44px 40px 28px 44px;display:flex;flex-direction:column}
 .a .time{font-size:128px;margin:22px 0 0 -7px}
 .a .wx{margin-top:52px;display:flex;align-items:flex-start}.a .wx b{font-size:58px;width:104px;margin-top:2px;flex:none}
 .a .ev{margin-top:38px}.a .mu{margin-top:auto}.a .mu button{width:46px}.a .mu .n{white-space:nowrap}
@@ -101,6 +103,14 @@ function paint(){
 el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+60000;paint()};
 el('v').oninput=function(){this.style.setProperty('--v',this.value+'%')};
 el('pp').onclick=function(){play(!on)};
+// 홈 화면 앱에서만: 실제 화면 높이보다 20px쯤 짧게 잡히면 화면 전체 높이로 맞춘다.
+function fit(){
+  var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);
+  var full=innerWidth>innerHeight?a:b,gap=full-innerHeight,r=document.documentElement.style;
+  if(navigator.standalone&&gap>0&&gap<=40)r.setProperty('--h',full+'px');else r.removeProperty('--h');
+  scrollTo(0,0);
+}
+addEventListener('resize',fit);addEventListener('scroll',function(){if(scrollY)scrollTo(0,0)});fit();setTimeout(fit,500);
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v'))e.preventDefault()},{passive:false});
 paint();
