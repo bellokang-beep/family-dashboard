@@ -16,7 +16,7 @@ svg{display:block;fill:currentColor}
 .wx b{font-weight:500;letter-spacing:-.04em;line-height:1}.wx p{font-size:18px;line-height:1.5}
 .rain{font-weight:600}.air{margin-left:14px}.a .air{display:block;margin:0}
 .cnt{display:flex;align-items:baseline}.sec{margin-left:16px;white-space:nowrap}
-.ev div{display:flex;font-size:19px;line-height:1.75}.ev span{width:104px;color:var(--dim)}.ev b{font-weight:600}
+.ev div{display:flex;font-size:19px;line-height:1.75}.ev span{width:104px;color:var(--dim)}.ev span{flex:none}.ev b{font-weight:600;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mu{display:flex;align-items:center}.cv{width:60px;height:60px;flex:none;border-radius:4px;overflow:hidden}
 .mu .n{flex:1;min-width:0;margin-left:16px;font-size:18px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
 .vol{height:44px;display:flex;align-items:center}
@@ -82,7 +82,7 @@ svg{display:block;fill:currentColor}
 <div id="map"><div id="mt"><span id="m1"></span><span id="m2"></span></div><div id="ml"></div><div id="mf"><span id="mg"></span><span id="mr"></span></div></div></section>
 <main class="in"><div class="date" id="d"></div><div class="time" id="t"></div>
 <div class="wx"><b id="wt"></b><div><p id="wd"></p><p><span id="wh"></span><span class="air" id="wa"></span></p><p class="rain" id="wr"></p></div></div>
-<div class="ev"><div><span>오늘 7:00</span><b>저녁 약속</b></div><div><span>내일</span><b>가족 모임</b></div></div>
+<div class="ev" id="ev"></div>
 <div class="mu"><div class="none">재생 중인 음악 없음</div><div class="cv"><svg viewBox="0 0 60 60"><path fill="#d8472b" d="M0 0h60v60H0z"/><circle cx="30" cy="60" r="34" fill="#f3e3c8"/></svg></div><div class="n">재생 중인 곡<small>가수 이름</small></div>
 <button aria-label="이전 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button aria-label="다음 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div>
 <div class="vol"><input id="v" type="range" value="45" aria-label="볼륨"></div></main>
@@ -92,15 +92,16 @@ svg{display:block;fill:currentColor}
 <label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form>
 <script>
-// 3단계: 날씨와 버스는 실제 값, 일정·음악·사진은 아직 예시.
+// 4단계: 날씨·버스·일정은 실제 값, 음악·사진은 아직 예시.
 var CONFIG={
   busDays:[1,2,3,4,5],          // 버스 화면이 나오는 요일 (0 일요일 ~ 6 토요일), 공휴일은 자동 제외
   busStart:'7:00',busEnd:'8:00', // 버스 화면 시작·종료 시각
   busEverySec:15,               // 버스 갱신 간격(초)
   weatherEveryMin:10,           // 날씨 갱신 간격(분)
+  eventsEveryMin:10,            // 일정 갱신 간격(분)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='1.5';
+var VERSION='1.6';
 var MODES=['a day','a am','a day empty','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -231,6 +232,32 @@ function paintWx(){
   txt('wa',s);txt('wr',w&&!old(w.at)?w.rain:'');
 }
 
+// ===== 가족 일정 =====
+var ev=store('ev')||{},evNext=0,evBusy=false;
+function evTick(now){
+  if(/night/.test(current)||evBusy||now<evNext||!load())return;
+  evBusy=true;
+  api('calendar').then(function(j){
+    evBusy=false;evNext=Date.now()+CONFIG.eventsEveryMin*60000;
+    ev={events:j.events,at:j.at};store('ev',ev);paintEv();
+  },function(){evBusy=false;evNext=Date.now()+60000});
+}
+function paintEv(){
+  var now=Date.now(),t=new Date(),h='',n=0;
+  var day0=+new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  (ev.events||[]).forEach(function(e){
+    if(n>=3||Math.max(e.e,e.s+1)<=now)return;
+    var d=new Date(e.s),k=Math.round((+new Date(d.getFullYear(),d.getMonth(),d.getDate())-day0)/86400000);
+    if(k>6)return;
+    // 전날부터 이어지는 일정은 시각 없이 "오늘"로 쓴다.
+    var time=e.d||k<0?'':' '+d.getHours()+':'+p(d.getMinutes()),w='일월화수목금토'[d.getDay()];
+    h+='<div><span>'+(k<=0?'오늘'+time:k===1?'내일'+time:time?w+time:w+'요일')+'</span><b>'+esc(e.t)+'</b></div>';n++;
+  });
+  // 한 시간 넘게 새로 받지 못한 일정은 언제 것인지 함께 보여준다.
+  if(n&&now-ev.at>3600000)h+='<div><span>'+clock(ev.at)+' 기준</span></div>';
+  if(el('ev').innerHTML!==h)el('ev').innerHTML=h;
+}
+
 // ===== 1초마다 =====
 function paint(){
   var now=new Date();
@@ -240,8 +267,8 @@ function paint(){
   txt('d',(now.getMonth()+1)+'월 '+now.getDate()+'일 '+'일월화수목금토'[now.getDay()]+'요일');
   el('pv').style.display=preview>=0?'flex':'none';
   if(preview>=0)txt('pt','미리 보기 '+VERSION);
-  if(now.getSeconds()===0)paintWx();
-  busTick(+now);wxTick(+now);paintBus(+now);
+  if(now.getSeconds()===0){paintWx();paintEv()}
+  busTick(+now);wxTick(+now);evTick(+now);paintBus(+now);
 }
 // 확인용: 시계를 누르면 네 화면을 차례로 보고, 3분 뒤 원래대로 돌아간다.
 el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+180000;paint()};
@@ -269,7 +296,7 @@ el('set').onsubmit=function(e){
   if(!cfg.key){m.textContent='비밀 키를 입력해 주세요.';return}
   document.activeElement.blur();el('sv').disabled=true;m.textContent='연결하는 중…';
   api('ping',cfg).then(function(){
-    store('server',cfg);el('sk').value='';wxNext=busNext=0;
+    store('server',cfg);el('sk').value='';wxNext=busNext=evNext=0;
     m.textContent='서버 연결 성공, 저장했습니다. 닫기를 누르세요.';
   }).catch(function(x){m.textContent='연결 실패: '+x.message}).then(function(){el('sv').disabled=false});
 };
@@ -286,6 +313,6 @@ function update(){
 update();document.addEventListener('visibilitychange',function(){if(!document.hidden)update()});
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v'))e.preventDefault()},{passive:false});
-paintWx();paint();
+paintWx();paintEv();paint();
 setInterval(paint,1000);
 </script></body></html>
