@@ -50,7 +50,7 @@ svg{display:block;fill:currentColor}
 .pk{position:absolute;z-index:8;display:none;flex-direction:column;background:#222c29;color:#fff}.pk.on{display:flex}
 .ph1{flex:none;display:flex;align-items:center;justify-content:space-between;padding:26px 20px 10px 32px;font-size:28px}.ph1 button{width:auto;height:56px;padding:0 20px;font-size:20px;font-weight:600}
 .pl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 22px 30px;display:flex;flex-wrap:wrap;align-content:flex-start}.pl p{width:100%;padding:10px;font-size:20px;line-height:1.5}
-.pl button{display:block;width:33.333%;height:auto;padding:10px;text-align:left}.pl button:active{opacity:.5}.pl button *{pointer-events:none}
+.pl button{display:block;width:33.333%;height:auto;padding:10px;text-align:left}.pl button:active{opacity:.5}.pl .go{width:auto;height:64px;margin:14px 10px;padding:0 28px;font-size:22px;font-weight:700;background:#dea73c;color:#1a1a1a}.pl .why{font-size:15px;opacity:.7}.pl button *{pointer-events:none}
 .pl div{width:100%;padding-top:100%;border-radius:4px;background:#3c4a46 center/cover;position:relative}.pl svg{position:absolute;left:32%;top:32%;width:36%;height:36%}
 .pl span{display:block;margin-top:8px;font-size:17px;font-weight:600;line-height:1.3;height:44px;overflow:hidden}
 .a .in{position:absolute;left:600px;right:0;top:0;bottom:0;display:flex;flex-direction:column}
@@ -133,7 +133,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='2.2';
+var VERSION='2.3';
 var MODES=['a day','a am','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -418,7 +418,7 @@ el('ph').onpointercancel=function(){if(phDrag)phPlace(phCur,phDrag.p);phDrag=nul
 
 // ===== 음악(Spotify) =====
 // 서버에서는 한 시간짜리 토큰만 받고, 재생 상태와 조작은 Spotify에 직접 요청한다.
-var mu=null,muTok='',muEnd=0,muWait=null,muNext=0,muBusy=false,muSeq=0,muAt=0,muPaused=0,muSay='',muSayEnd=0,muLogin=false,muDays=999,muDrag=false,muNoVol='',muSdk=false,player=null,devId='',sdkSay='꺼짐',muLast=store('muLast');
+var mu=null,muTok='',muEnd=0,muWait=null,muNext=0,muBusy=false,muSeq=0,muAt=0,muPaused=0,muSay='',muSayEnd=0,muLogin=false,muDays=999,muDrag=false,muNoVol='',muSdk=false,player=null,devId='',sdkSay='꺼짐',sdkWait=0,muWant=null,muLast=store('muLast');
 function muToken(){
   if(muTok&&Date.now()<muEnd)return Promise.resolve(muTok);
   if(!muWait)muWait=api('music').then(function(j){
@@ -497,26 +497,26 @@ function muSend(method,path,body){
   var seq=muSeq;
   return sp(method,path,body).then(function(){if(seq===muSeq)muNext=Date.now()+800},function(e){if(seq===muSeq)muNext=Date.now()+800;throw e});
 }
-function muFail(e){muTell(muLogin?'Spotify 허락 필요 (맥에서)':e.status===404?'Spotify 앱을 먼저 열어 주세요':e.status===403?'지금은 할 수 없는 동작이에요':'Spotify에 연결하지 못했어요')}
+function muFail(e){if(!muLogin&&e.status===404){noDev();return}muTell(muLogin?'Spotify 허락 필요 (맥에서)':e.status===403?'지금은 할 수 없는 동작이에요':'Spotify에 연결하지 못했어요')}
 
 // 이 페이지가 직접 재생기가 된다. 소리는 아이패드에 연결된 블루투스 스피커로 나간다.
 function sdkLoad(){
   if(!muSdk||player||window.onSpotifyWebPlaybackSDKReady)return;
-  sdkSay='불러오는 중';
+  sdkSay='불러오는 중';sdkWait=Date.now()+15000;
   window.onSpotifyWebPlaybackSDKReady=function(){
     player=new Spotify.Player({name:'가족 대시보드',volume:1,getOAuthToken:function(cb){muToken().then(cb,function(){})}});
-    player.addListener('ready',function(x){devId=x.device_id;sdkSay='준비됨'});
+    player.addListener('ready',function(x){devId=x.device_id;sdkSay='준비됨';sdkWait=0});
     player.addListener('not_ready',function(){devId='';sdkSay='끊김'});
     player.addListener('player_state_changed',function(){muNext=Math.min(muNext,Date.now()+500)});
     player.addListener('autoplay_failed',function(){muTell('재생 버튼을 한 번 더 눌러 주세요')});
     ['initialization_error','authentication_error','account_error'].forEach(function(k){
-      player.addListener(k,function(x){devId='';sdkSay=k.split('_')[0]+' '+String(x&&x.message||'').slice(0,60)});
+      player.addListener(k,function(x){devId='';sdkWait=0;sdkSay=k.split('_')[0]+' '+String(x&&x.message||'').slice(0,60)});
     });
     player.addListener('playback_error',function(x){sdkSay='playback '+String(x&&x.message||'').slice(0,60)});
-    player.connect();
+    player.connect().then(function(ok){if(!ok){sdkWait=0;if(sdkSay==='불러오는 중')sdkSay='연결 거절'}},function(){sdkWait=0;sdkSay='연결 실패'});
   };
   var c=document.createElement('script');c.src='https://sdk.scdn.co/spotify-player.js';
-  c.onerror=function(){c.remove();window.onSpotifyWebPlaybackSDKReady=null;sdkSay='불러오지 못함'};
+  c.onerror=function(){c.remove();window.onSpotifyWebPlaybackSDKReady=null;sdkWait=0;sdkSay='불러오지 못함'};
   document.head.appendChild(c);
 }
 // 사파리는 손가락으로 누른 바로 그 순간에만 소리를 허락하므로 모든 재생 버튼에서 먼저 부른다.
@@ -524,13 +524,31 @@ function sdkWake(){if(player&&player.activateElement)try{player.activateElement(
 // 소리를 낼 기기: 대시보드 자신, 안 되면 아이패드의 Spotify 앱. TV나 전화기로는 보내지 않는다.
 function muTarget(){
   if(devId)return Promise.resolve(devId);
+  // 재생기가 아직 켜지는 중이면 잠시 기다린다.
+  if(Date.now()<sdkWait)return new Promise(function(ok){setTimeout(ok,400)}).then(muTarget);
   return sp('GET','/devices').then(function(j){
     var d=(j&&j.devices||[]).filter(function(x){return/tablet/i.test(x.type)&&!x.is_restricted})[0];
     if(d)return d.id;
     var e=new Error('기기 없음');e.status=404;throw e;
   });
 }
-function muStart(body){return muTarget().then(function(id){return muSend('PUT','/play?device_id='+encodeURIComponent(id),body)})}
+function muGo(body){return muTarget().then(function(id){return muSend('PUT','/play?device_id='+encodeURIComponent(id),body)})}
+function muStart(body){muWant=null;return muGo(body).catch(function(e){if(e.status===404)muWant={body:body,at:Date.now()};throw e})}
+// 소리를 낼 기기가 없을 때: 이유를 보여주고 Spotify 앱을 여는 버튼을 준다.
+function noDev(){
+  var eme=[typeof MediaSource!=='undefined'?1:0,navigator.requestMediaKeySystemAccess?1:0,typeof WebKitMediaKeys!=='undefined'?1:0,navigator.standalone?1:0].join('');
+  muSayEnd=0;pkEnd=Date.now()+90000;el('pk').className='pk on';
+  el('pl').innerHTML='<p><b>대시보드 재생기가 켜지지 않았어요</b><br>아래 버튼으로 Spotify 앱을 연 뒤 대시보드로 돌아오면 '+(muWant?'고른 노래가 나와요.':'재생할 수 있어요.')+'</p><button class="go" data-app="1">Spotify 앱 열기</button><p class="why">이유: '+esc(sdkSay)+' ('+eme+')</p>';
+}
+// Spotify 앱을 열고 돌아오면 기다리던 노래를 튼다. 앱이 기기 목록에 늦게 나타날 수 있어 몇 번 다시 한다.
+function muBack(left){
+  var w=muWant;if(!w||Date.now()-w.at>300000)return;
+  if(pkEnd)pkClose();muTell('트는 중…');
+  muGo(w.body).then(function(){if(muWant===w)muWant=null},function(e){
+    if(muWant!==w||document.hidden)return;
+    if(e.status===404&&left>1)setTimeout(function(){muBack(left-1)},2000);else muFail(e);
+  });
+}
 function muLiked(){return sp('GET','/me/tracks?limit=50').then(function(j){return muStart({uris:(j.items||[]).map(function(x){return x.track&&x.track.uri}).filter(Boolean)})})}
 // 마지막에 듣던 목록을 그 곡부터 튼다. 기억이 없거나 틀 수 없으면 목록을 연다.
 function muAgain(){
@@ -603,7 +621,8 @@ el('lb').onclick=function(){if(!load())return;sdkWake();if(pkEnd)pkClose();else 
 el('px').onclick=pkClose;
 el('pl').onscroll=function(){if(pkEnd)pkEnd=Date.now()+60000};
 el('pl').onclick=function(e){
-  var b=e.target.closest('button'),x=b&&pkList[+b.getAttribute('data-k')];
+  var b=e.target.closest('button');if(b&&b.getAttribute('data-app')){location.href='spotify://';return}
+  var x=b&&pkList[+b.getAttribute('data-k')];
   if(!x)return;
   sdkWake();pkClose();muTell('트는 중…');
   muLast=x.liked?{liked:true}:{c:x.c};store('muLast',muLast);
@@ -669,13 +688,13 @@ if(!load())openSet();
 // ===== 새 버전 =====
 // 새 버전이 올라오면 저장된 예전 페이지 대신 새 페이지를 연다.
 function update(){
-  if(mu&&mu.on&&devId&&mu.dev===devId)return; // 대시보드가 노래를 트는 중에는 끊지 않는다.
+  if(muWant||mu&&mu.on&&devId&&mu.dev===devId)return; // 대시보드가 노래를 트는 중에는 끊지 않는다.
   fetch('./?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){
     var m=x.match(/var VERSION='([^']+)'/);
     if(m&&m[1]!==VERSION&&location.search!=='?v='+m[1])location.replace('./?v='+m[1]);
   }).catch(function(){});
 }
-update();document.addEventListener('visibilitychange',function(){if(!document.hidden){muNext=0;update()}});
+update();document.addEventListener('visibilitychange',function(){if(!document.hidden){muNext=0;update();muBack(5)}});
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v')&&!el('pl').contains(e.target))e.preventDefault()},{passive:false});
 paintWx();paintEv();paint();
