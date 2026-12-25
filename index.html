@@ -17,10 +17,10 @@ svg{display:block;fill:currentColor}
 .wx p{font-size:18px;line-height:1.5}
 .cnt{display:flex;align-items:baseline}.sec{margin-left:16px;white-space:nowrap}
 /* 일주일 달력: 오늘은 빨간 동그라미, 일정이 있는 날은 아래에 점 */
-.wk{display:flex;margin:0 -8px 8px}.wk div{flex:1;text-align:center;font-size:14px;font-weight:600;color:#6e4a3a}.wk b{display:block;width:36px;height:36px;margin:1px auto 0;border-radius:18px;font-size:21px;line-height:36px;font-weight:600;color:#33190f}
-.wk i{display:block;width:7px;height:7px;margin:2px auto 0;border-radius:4px}.wk .on i{background:#d5341a}.wk .red,.wk .red b{color:#d5341a}.wk .sat,.wk .sat b{color:#1c56c4}.wk .now b{background:#d5341a;color:#fff}
-.er{display:flex;font-size:20px;line-height:30px;color:#33190f}.er span{flex:none;width:112px;font-weight:600;color:#7d4b36}.er b{font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.er.td span{color:#d5341a;font-weight:700}
-.old{font-size:13px;color:#7d4b36}
+.wk{display:flex;margin:0 -8px 8px}.wk div{flex:1;text-align:center;font-size:14px;font-weight:600;color:#6b5d4d}.wk b{display:block;width:36px;height:36px;margin:1px auto 0;border-radius:18px;font-size:21px;line-height:36px;font-weight:600;color:#30271e}
+.wk i{display:block;width:7px;height:7px;margin:2px auto 0;border-radius:4px}.wk .on i{background:#a33d29}.wk .red,.wk .red b{color:#a33d29}.wk .sat,.wk .sat b{color:#3f638a}.wk .now b{background:#a33d29;color:#fff}
+.er{display:flex;font-size:20px;line-height:30px;color:#30271e}.er span{flex:none;width:112px;font-weight:600;color:#6b5a48}.er b{font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.er.td span{color:#a33d29;font-weight:700}
+.old{font-size:13px;color:#6b5a48}
 .mu{display:flex;flex-direction:column;justify-content:center}.tr{display:flex;align-items:center;min-width:0}.cv{width:66px;height:66px;flex:none;border-radius:4px;overflow:hidden}
 .mu .n{flex:1;min-width:0;margin-left:18px;font-size:20px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:16px;font-weight:400;color:var(--dim)}
 .vol{height:44px;display:none;align-items:center}.vol.on{display:flex}
@@ -41,31 +41,38 @@ svg{display:block;fill:currentColor}
 
 /* 배치: 왼쪽 사진(아침에는 버스), 오른쪽 여백 */
 .a{--ink:#1c2422;--dim:#69736f;--rule:#a9b3ad;--bg:#e6e9e6}
-.a .ph,.a .bus{left:0;top:0;bottom:0;width:600px}
+.a .ph,.a .bus,.a .pk{left:0;top:0;bottom:0;width:600px}
+/* 재생목록 고르기: 사진 자리를 잠시 덮는다 */
+.pk{position:absolute;z-index:8;display:none;flex-direction:column;background:#222c29;color:#fff}.pk.on{display:flex}
+.ph1{flex:none;display:flex;align-items:center;justify-content:space-between;padding:26px 20px 10px 32px;font-size:28px}.ph1 button{width:auto;height:56px;padding:0 20px;font-size:20px;font-weight:600}
+.pl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 22px 30px;display:flex;flex-wrap:wrap;align-content:flex-start}.pl p{width:100%;padding:10px;font-size:20px;line-height:1.5}
+.pl button{display:block;width:33.333%;height:auto;padding:10px;text-align:left}.pl button:active{opacity:.5}.pl button *{pointer-events:none}
+.pl div{width:100%;padding-top:100%;border-radius:4px;background:#3c4a46 center/cover;position:relative}.pl svg{position:absolute;left:32%;top:32%;width:36%;height:36%}
+.pl span{display:block;margin-top:8px;font-size:17px;font-weight:600;line-height:1.3;height:44px;overflow:hidden}
 .a .in{position:absolute;left:600px;right:0;top:0;bottom:0;display:flex;flex-direction:column}
 /* 시계·날씨·비 알림·일정·음악은 선이나 상자 없이 바탕색으로 나눈다 */
 .a .ck,.a .wx,.a .ev,.a .mu,.a .um{padding:0 30px 0 36px}
-.a .ck{padding-top:24px;padding-bottom:22px;background:#fbf3e2;color:#231f1a}.a .date{font-size:22px;font-weight:600}.a .time{font-size:104px;margin:14px 0 0 -6px}
-.a .wx{flex:1;background:#b9dff4;color:#0c2f49;display:flex;flex-direction:column;justify-content:center}
+.a .ck{padding-top:24px;padding-bottom:22px;background:#ebe6dc;color:#26231e}.a .date{font-size:22px;font-weight:600}.a .time{font-size:104px;margin:14px 0 0 -6px}
+.a .wx{flex:1;background:#c9d3d5;color:#22313a;display:flex;flex-direction:column;justify-content:center}
 .w1{display:flex;align-items:center}#wi{flex:none;width:76px;height:76px;margin:0 10px 0 -6px}#wi:empty{display:none}.w1 b{flex:none;font-size:60px;font-weight:600;letter-spacing:-.05em;line-height:1;margin-right:16px}.w1 p{white-space:nowrap;font-weight:600}
 .w2{display:flex;margin-top:12px}.w2 div{flex:1;display:flex;align-items:center;font-size:15px;font-weight:500;line-height:1.25;white-space:nowrap}.w2 svg{flex:none;margin-right:10px}.w2 b{display:block;font-size:21px;font-weight:700}
 #wn{margin-top:12px;font-weight:600}#wn:empty{display:none}
 /* 비·눈 알림: 화면에서 가장 눈에 띄어야 한다 */
-.um{display:none;align-items:center;background:#ffd21f;color:#1a1a1a}.um.on{display:flex}.a .um{padding-top:10px;padding-bottom:10px}.um svg{flex:none;margin:0 14px 0 -4px}.um b{display:block;font-size:37px;font-weight:800;line-height:1.15;white-space:nowrap}.um span{font-size:19px;font-weight:700}
-.a .ev{min-height:190px;background:#ffd3bd;display:flex;flex-direction:column;justify-content:center}
-.a .mu{min-height:176px;padding-top:12px;padding-bottom:6px;background:#14483c;color:#fff;--ink:#fff;--dim:#b9d6cb;--rule:#4d7a6d}.a .none{color:#fff}
+.um{display:none;align-items:center;background:#dea73c;color:#1a1a1a}.um.on{display:flex}.a .um{padding-top:10px;padding-bottom:10px}.um svg{flex:none;margin:0 14px 0 -4px}.um b{display:block;font-size:37px;font-weight:800;line-height:1.15;white-space:nowrap}.um span{font-size:19px;font-weight:700}
+.a .ev{min-height:190px;background:#dbcfbf;display:flex;flex-direction:column;justify-content:center}
+.a .mu{min-height:176px;padding-top:12px;padding-bottom:6px;background:#2a3532;color:#fff;--ink:#fff;--dim:#a9b7b1;--rule:#55645f}.a .none{color:#fff}
 .a .bus{background:#1f4fd8;padding:44px 48px}
 .a .min{font-size:430px;margin:56px 0 0 -22px}.a .two .min{font-size:300px;margin-top:130px}
 .a .nx{position:absolute;left:48px;right:48px;bottom:122px;display:flex;justify-content:space-between}.a .rt{position:absolute;left:48px;right:48px;bottom:44px}
 
 .none{display:none;flex:1;font-size:18px;color:var(--dim)}
 /* 음악이 없을 때 */
-.mu.off .cv,.mu.off .n,.mu.off button:not(#pp){display:none}.mu.off .none{display:block}
-.mu.off{flex-flow:row wrap;align-items:center;justify-content:flex-start}.mu.off .tr{flex:1}.mu.off .bt{margin:0;width:113px}.mu.off #mn{width:100%}
+.mu.off .cv,.mu.off .n,.mu.off #pb,.mu.off #nb{display:none}.mu.off .none{display:block}
+.mu.off{flex-flow:row wrap;align-items:center;justify-content:flex-start}.mu.off .tr{flex:1}.mu.off .bt{margin:0 -10px 0 0;width:190px}.mu.off #mn{width:100%}
 /* 버튼은 그림보다 훨씬 넓은 곳까지 눌린다 */
 .bt{display:flex;margin:4px -10px 0}.bt button{flex:1;width:auto;height:82px}.bt button:active{opacity:.35}
 /* 밤 11시~아침 6시 */
-.night{--bg:#000;--ink:#8b8378}.night .ph,.night .wx,.night .um,.night .ev,.night .mu{display:none}
+.night{--bg:#000;--ink:#8b8378}.night .pk,.night .ph,.night .wx,.night .um,.night .ev,.night .mu{display:none}
 .night .in{left:0;align-items:center;justify-content:center}.night .ck{padding:0;text-align:center;background:none;color:inherit}.night .time{font-size:190px;margin:26px 0 0}
 #pv{display:none;position:absolute;z-index:9;left:48px;bottom:4px;font-size:13px;color:#fff;align-items:center}#pv button{width:auto;height:32px;padding:0 10px;font-weight:600;text-decoration:underline}
 /* 버스: 숫자 대신 글자, 경고, 노선도 */
@@ -85,7 +92,7 @@ svg{display:block;fill:currentColor}
 #msg{margin-top:20px;white-space:pre-line}
 /* 세로로 돌렸을 때: 사진(버스)은 위, 나머지는 아래 */
 @media (orientation:portrait){
-.a .ph,.a .bus{width:auto;right:0;bottom:auto;height:44%}
+.a .ph,.a .bus,.a .pk{width:auto;right:0;bottom:auto;height:44%}.pl button{width:20%}
 .a .in{left:0;top:44%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:stretch}
 .a .ck{display:flex;flex-direction:column;justify-content:center}.a .um{grid-column:1/3;justify-content:center}
 .a .ck,.a .wx,.a .ev,.a .mu{padding-left:28px;padding-right:22px}.a .time{font-size:112px}.w1 b{font-size:50px;margin-right:12px}#wi{width:66px;height:66px}#wi svg{width:66px;height:66px}
@@ -98,12 +105,13 @@ svg{display:block;fill:currentColor}
 <div class="cnt" id="c"><div class="min" id="m"></div><div class="sec" id="s"></div></div>
 <div class="nx"><p id="n1"></p><p id="n2"></p></div><div class="rt" id="rt"></div>
 <div id="map"><div id="mt"><span id="m1"></span><span id="m2"></span></div><div id="ml"></div><div id="mf"><span id="mg"></span><span id="mr"></span></div></div></section>
+<section class="pk" id="pk"><div class="ph1"><b>무엇을 들을까요?</b><button id="px">닫기</button></div><div class="pl" id="pl"></div></section>
 <main class="in"><div class="ck"><div class="date" id="d"></div><div class="time" id="t"></div></div>
 <div class="wx"><div class="w1"><div id="wi"></div><b id="wt"></b><div><p id="wd"></p><p id="wh"></p></div></div><div class="w2" id="wa"></div><p id="wn"></p></div>
 <div class="um" id="um"><svg width="58" height="58" viewBox="0 0 24 24"><path d="M12 2.200a1 1 0 0 1 1 1v.7A9.500 9.500 0 0 1 21.500 13.400c-1.500-1.500-3.700-1.500-5 0-1-1.200-2.200-1.600-3.500-1.300V19a3 3 0 0 1-6 0 1 1 0 0 1 2 0 1 1 0 0 0 2 0v-6.900c-1.300-.3-2.500.1-3.500 1.300-1.300-1.500-3.500-1.500-5 0A9.500 9.500 0 0 1 11 3.900v-.7a1 1 0 0 1 1-1z"/></svg><div><b id="u1"></b><span id="u2"></span></div></div>
 <div class="ev" id="ev"></div>
 <div class="mu off" id="mu"><div class="tr"><div class="none" id="no">재생 중인 음악 없음</div><div class="cv no" id="cb"><img id="cv" alt=""></div><div class="n"><div id="mt1"></div><small id="mt2"></small></div></div>
-<div class="bt"><button id="pb" aria-label="이전 곡"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="50" height="50" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="nb" aria-label="다음 곡"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div><div id="mn"></div><div class="vol" id="vo"><input id="v" type="range" value="45" aria-label="볼륨"></div></div></main>
+<div class="bt"><button id="pb" aria-label="이전 곡"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="50" height="50" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="nb" aria-label="다음 곡"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button><button id="lb" aria-label="재생목록"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M3 5h12v2.200H3zM3 10h12v2.200H3zM3 15h7v2.200H3zM17 5h5v2.200h-2.800V16a3 3 0 1 1-2.200-2.900z"/></svg></button></div><div id="mn"></div><div class="vol" id="vo"><input id="v" type="range" value="45" aria-label="볼륨"></div></div></main>
 <div id="pv"><span id="pt"></span><button id="os">연결 설정</button></div>
 <form id="set" autocomplete="off"><h1>서버 연결</h1><p>이 아이패드에만 저장됩니다. 처음 한 번만 입력하세요.</p>
 <label>웹 앱 주소<input id="su" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
@@ -121,7 +129,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='2.0';
+var VERSION='2.1';
 var MODES=['a day','a am','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -242,21 +250,21 @@ function clock(t){var d=new Date(t);return(dateKey(d)===dateKey(new Date())?'':(
 // 날씨 그림. 번호는 Open-Meteo의 WMO 날씨 코드.
 function wxIcon(c,night){
   if(c==null)return'';
-  var cl='<path fill="'+(c<=2?'#fff':'#6d8798')+'" d="M19 '+(c>3?42:50)+'a11 11 0 0 1 1-22 16 16 0 0 1 30-3 12.500 12.500 0 0 1-1 25z"/>',
-    sun=function(x,y,r){var h='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ff9d0a"/>';for(var i=0;i<8;i++)h+='<rect x="'+(x-2)+'" y="'+(y-r-9)+'" width="4" height="6" rx="2" fill="#ff9d0a" transform="rotate('+i*45+' '+x+' '+y+')"/>';return h},
-    moon=function(x,y){return'<path fill="#34508a" transform="translate('+x+' '+y+')" d="M10-17a18 18 0 1 0 10 25A15 15 0 0 1 10-17z"/>'},
+  var cl='<path fill="'+(c<=2?'#fff':'#71828a')+'" d="M19 '+(c>3?42:50)+'a11 11 0 0 1 1-22 16 16 0 0 1 30-3 12.500 12.500 0 0 1-1 25z"/>',
+    sun=function(x,y,r){var h='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#d4902a"/>';for(var i=0;i<8;i++)h+='<rect x="'+(x-2)+'" y="'+(y-r-9)+'" width="4" height="6" rx="2" fill="#d4902a" transform="rotate('+i*45+' '+x+' '+y+')"/>';return h},
+    moon=function(x,y){return'<path fill="#4b5d7a" transform="translate('+x+' '+y+')" d="M10-17a18 18 0 1 0 10 25A15 15 0 0 1 10-17z"/>'},
     drop=function(f){return[20,33,46].map(f).join('')},s;
   if(c===0)s=night?moon(30,34):sun(32,32,15);
   else if(c<=2)s=(night?moon(40,22):sun(43,20,10))+cl;
   else if(c===3)s=cl;
-  else if(c===45||c===48)s='<g fill="#6d8798"><rect x="8" y="18" width="48" height="6" rx="3"/><rect x="14" y="30" width="42" height="6" rx="3"/><rect x="8" y="42" width="40" height="6" rx="3"/></g>';
+  else if(c===45||c===48)s='<g fill="#71828a"><rect x="8" y="18" width="48" height="6" rx="3"/><rect x="14" y="30" width="42" height="6" rx="3"/><rect x="8" y="42" width="40" height="6" rx="3"/></g>';
   else if(c>=71&&c<=77||c===85||c===86)s=cl+drop(function(x,i){return'<circle cx="'+x+'" cy="'+(i===1?57:51)+'" r="3.600" fill="#fff"/>'});
-  else if(c>=95)s=cl+'<path fill="#ffb400" d="M35 38 24 53h8l-4 10 14-16h-8l4-9z"/>';
-  else s=cl+drop(function(x,i){return'<rect x="'+(x-2)+'" y="'+(i===1?49:46)+'" width="4.500" height="12" rx="2.200" fill="#0f5fd6" transform="rotate(18 '+x+' 52)"/>'});
+  else if(c>=95)s=cl+'<path fill="#d4902a" d="M35 38 24 53h8l-4 10 14-16h-8l4-9z"/>';
+  else s=cl+drop(function(x,i){return'<rect x="'+(x-2)+'" y="'+(i===1?49:46)+'" width="4.500" height="12" rx="2.200" fill="#38688f" transform="rotate(18 '+x+' 52)"/>'});
   return'<svg width="76" height="76" viewBox="0 0 64 64">'+s+'</svg>';
 }
 // 미세먼지 얼굴. 등급이 나빠질수록 색과 표정이 바뀐다.
-var FACE=[['#1769e0','M8 14q4 4.500 8 0'],['#14894a','M8 15h8'],['#e8590c','M8 16.500q4-4 8 0'],['#c81e1e','M8 17q4-5.500 8 0']];
+var FACE=[['#44759b','M8 14q4 4.500 8 0'],['#57836a','M8 15h8'],['#c06f38','M8 16.500q4-4 8 0'],['#9f3a2c','M8 17q4-5.500 8 0']];
 function face(name,g){
   return g==null?'':'<div><svg width="44" height="44" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.500" fill="'+FACE[g][0]+'"/><circle cx="8.500" cy="9.500" r="1.500" fill="#fff"/><circle cx="15.500" cy="9.500" r="1.500" fill="#fff"/><path d="'+FACE[g][1]+'" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/></svg><p style="font-size:inherit;line-height:inherit">'+name+'<b>'+GRADE[g]+'</b></p></div>';
 }
@@ -403,19 +411,20 @@ el('ph').onpointercancel=function(){if(phDrag)phPlace(phCur,phDrag.p);phDrag=nul
 
 // ===== 음악(Spotify) =====
 // 서버에서는 한 시간짜리 토큰만 받고, 재생 상태와 조작은 Spotify에 직접 요청한다.
-var mu=null,muTok='',muEnd=0,muWait=null,muNext=0,muBusy=false,muSeq=0,muAt=0,muPaused=0,muSay='',muSayEnd=0,muLogin=false,muDays=999,muDrag=false,muNoVol='';
+var mu=null,muTok='',muEnd=0,muWait=null,muNext=0,muBusy=false,muSeq=0,muAt=0,muPaused=0,muSay='',muSayEnd=0,muLogin=false,muDays=999,muDrag=false,muNoVol='',muSdk=false,player=null,devId='',sdkSay='꺼짐',muLast=store('muLast');
 function muToken(){
   if(muTok&&Date.now()<muEnd)return Promise.resolve(muTok);
   if(!muWait)muWait=api('music').then(function(j){
-    muWait=null;muLogin=false;muTok=j.token;muDays=j.days;muEnd=Date.now()+(j.left-60)*1000;return muTok;
+    muWait=null;muLogin=false;muTok=j.token;muDays=j.days;muSdk=j.sdk;sdkLoad();muEnd=Date.now()+(j.left-60)*1000;return muTok;
   },function(e){muWait=null;muLogin=e.message==='login';throw e});
   return muWait;
 }
-function sp(method,path,again){
+function sp(method,path,body,again){
   return muToken().then(function(tok){
     var c=new AbortController(),t=setTimeout(function(){c.abort()},10000);
-    return fetch('https://api.spotify.com/v1/me/player'+path,{method:method,headers:{Authorization:'Bearer '+tok},signal:c.signal,credentials:'omit',cache:'no-store'}).then(function(r){
-      if(r.status===401&&!again){clearTimeout(t);if(muTok===tok)muTok='';return sp(method,path,true)}
+    var h={Authorization:'Bearer '+tok};if(body)h['Content-Type']='application/json';
+    return fetch('https://api.spotify.com/v1'+(path.indexOf('/me/')===0?path:'/me/player'+path),{method:method,headers:h,body:body?JSON.stringify(body):undefined,signal:c.signal,credentials:'omit',cache:'no-store'}).then(function(r){
+      if(r.status===401&&!again){clearTimeout(t);if(muTok===tok)muTok='';return sp(method,path,body,true)}
       if(!r.ok){
         clearTimeout(t);
         var e=new Error('Spotify '+r.status);e.status=r.status;e.wait=+r.headers.get('Retry-After')||30;throw e;
@@ -439,8 +448,12 @@ function muTick(now){
       title:i?i.name:j.currently_playing_type==='ad'?'광고':'재생 중',
       by:!i?'':ep?(i.show?i.show.name:''):(i.artists||[]).map(function(a){return a.name}).join(', '),
       cover:cover(!i?[]:ep?i.images||(i.show||{}).images:(i.album||{}).images),
-      vol:d.supports_volume&&d.volume_percent!=null&&muNoVol!==d.id?d.volume_percent:null,dev:d.id
+      vol:d.supports_volume&&d.volume_percent!=null&&muNoVol!==d.id&&d.id!==devId?d.volume_percent:null,dev:d.id,pad:/tablet/i.test(d.type||'')
     };
+    // 다음에 대시보드에서 바로 이어 틀 수 있게 마지막에 듣던 목록과 곡을 기억한다.
+    var cx=j&&j.context&&j.context.uri;
+    if(cx&&i&&(!muLast||muLast.c!==cx||muLast.t!==i.uri)){muLast={c:cx,t:i.uri};store('muLast',muLast)}
+    if(mu&&mu.on)muSayEnd=0;
     if(!mu||mu.on)muPaused=0;else if(!muPaused)muPaused=t;
     var every=CONFIG.musicEverySec*1000,left=mu&&mu.on&&i?i.duration_ms-j.progress_ms+500:every;
     muNext=t+(mu&&mu.on?Math.max(1000,Math.min(every,left)):every*2);
@@ -472,29 +485,128 @@ function paintMu(){
 el('cv').onload=function(){el('cb').className='cv'};
 el('cv').onerror=function(){el('cb').className='cv no'};
 function muTell(s){muSay=s;muSayEnd=Date.now()+8000;paintMu()}
-function muSend(method,path){
+function muSend(method,path,body){
   muSeq++;muNext=Date.now()+10000;
   var seq=muSeq;
-  return sp(method,path).then(function(){if(seq===muSeq)muNext=Date.now()+800},function(e){if(seq===muSeq)muNext=Date.now()+800;throw e});
+  return sp(method,path,body).then(function(){if(seq===muSeq)muNext=Date.now()+800},function(e){if(seq===muSeq)muNext=Date.now()+800;throw e});
 }
 function muFail(e){muTell(muLogin?'Spotify 로그인 필요':e.status===404?'Spotify 앱을 먼저 열어 주세요':e.status===403?'지금은 할 수 없는 동작이에요':'Spotify에 연결하지 못했어요')}
+
+// 이 페이지가 직접 재생기가 된다. 소리는 아이패드에 연결된 블루투스 스피커로 나간다.
+function sdkLoad(){
+  if(!muSdk||player||window.onSpotifyWebPlaybackSDKReady)return;
+  sdkSay='불러오는 중';
+  window.onSpotifyWebPlaybackSDKReady=function(){
+    player=new Spotify.Player({name:'가족 대시보드',volume:1,getOAuthToken:function(cb){muToken().then(cb,function(){})}});
+    player.addListener('ready',function(x){devId=x.device_id;sdkSay='준비됨'});
+    player.addListener('not_ready',function(){devId='';sdkSay='끊김'});
+    player.addListener('player_state_changed',function(){muNext=Math.min(muNext,Date.now()+500)});
+    player.addListener('autoplay_failed',function(){muTell('재생 버튼을 한 번 더 눌러 주세요')});
+    ['initialization_error','authentication_error','account_error'].forEach(function(k){
+      player.addListener(k,function(x){devId='';sdkSay=k.split('_')[0]+' '+String(x&&x.message||'').slice(0,60)});
+    });
+    player.addListener('playback_error',function(x){sdkSay='playback '+String(x&&x.message||'').slice(0,60)});
+    player.connect();
+  };
+  var c=document.createElement('script');c.src='https://sdk.scdn.co/spotify-player.js';
+  c.onerror=function(){c.remove();window.onSpotifyWebPlaybackSDKReady=null;sdkSay='불러오지 못함'};
+  document.head.appendChild(c);
+}
+// 사파리는 손가락으로 누른 바로 그 순간에만 소리를 허락하므로 모든 재생 버튼에서 먼저 부른다.
+function sdkWake(){if(player&&player.activateElement)try{player.activateElement()}catch(e){}}
+// 소리를 낼 기기: 대시보드 자신, 안 되면 아이패드의 Spotify 앱. TV나 전화기로는 보내지 않는다.
+function muTarget(){
+  if(devId)return Promise.resolve(devId);
+  return sp('GET','/devices').then(function(j){
+    var d=(j&&j.devices||[]).filter(function(x){return/tablet/i.test(x.type)&&!x.is_restricted})[0];
+    if(d)return d.id;
+    var e=new Error('기기 없음');e.status=404;throw e;
+  });
+}
+function muStart(body){return muTarget().then(function(id){return muSend('PUT','/play?device_id='+encodeURIComponent(id),body)})}
+function muLiked(){return sp('GET','/me/tracks?limit=50').then(function(j){return muStart({uris:(j.items||[]).map(function(x){return x.track&&x.track.uri}).filter(Boolean)})})}
+// 마지막에 듣던 목록을 그 곡부터 튼다. 기억이 없거나 틀 수 없으면 목록을 연다.
+function muAgain(){
+  if(!muLast){pkOpen();return Promise.resolve()}
+  if(muLast.liked)return muLiked();
+  var b={context_uri:muLast.c};
+  if(/:(album|playlist):/.test(muLast.c)&&muLast.t)b.offset={uri:muLast.t};
+  return muStart(b).catch(function(e){
+    if(!b.offset||e.status===404&&!devId||e.status===401)throw e;
+    return muStart({context_uri:muLast.c});
+  }).catch(function(e){if(e.status===400||e.status===403||e.status===404&&devId){pkOpen();return}throw e});
+}
 el('pp').onclick=function(){
   if(!load())return;
-  if(mu&&mu.on&&!el('mu').classList.contains('off')){mu.on=false;muPaused=Date.now();paintMu();muSend('PUT','/pause').catch(muFail);return}
+  sdkWake();
+  var here=mu&&devId&&mu.dev===devId,off=el('mu').classList.contains('off'),was=mu,q;
+  if(mu&&mu.on&&!off){
+    mu.on=false;muPaused=Date.now();paintMu();
+    if(here){muSeq++;muNext=Date.now()+800;player.pause()}else muSend('PUT','/pause').catch(muFail);
+    return;
+  }
   if(mu){mu.on=true;muPaused=0}
   muSayEnd=0;paintMu();
-  muSend('PUT','/play').catch(function(e){
-    if(e.status!==404)throw e;
-    // 쓰던 기기가 없으면 아이패드를 찾아 거기서 이어서 재생한다.
-    return sp('GET','/devices').then(function(j){
-      var d=(j&&j.devices||[]).filter(function(x){return/tablet/i.test(x.type)&&!x.is_restricted})[0];
-      if(!d)throw e;
-      return muSend('PUT','/play?device_id='+encodeURIComponent(d.id));
-    });
-  }).catch(function(e){if(mu)mu.on=false;muFail(e)});
+  if(here){muSeq++;muNext=Date.now()+800;q=player.resume()}
+  else if(mu&&mu.pad)q=muSend('PUT','/play').catch(function(e){if(e.status!==404)throw e;return muAgain()});
+  // 전화기나 컴퓨터에서 멈춰 둔 곡은 아이패드로 가져와서 튼다.
+  else if(mu)q=muTarget().then(function(id){return muSend('PUT','/me/player',{device_ids:[id],play:true})});
+  else{muTell('트는 중…');q=muAgain()}
+  Promise.resolve(q).catch(function(e){if(was)was.on=false;muFail(e)});
 };
-el('pb').onclick=function(){muSend('POST','/previous').catch(muFail)};
-el('nb').onclick=function(){muSend('POST','/next').catch(muFail)};
+
+// ===== 재생목록 고르기 =====
+var pkList=[],pkAt=0,pkEnd=0;
+function pkImg(a){a=(a||[]).filter(function(x){return!x.width||x.width>=200}).sort(function(x,y){return(x.width||640)-(y.width||640)});return a.length?a[0].url:''}
+function pkGet(path){return sp('GET',path).then(function(j){return j&&j.items||[]},function(e){if(e.status===403||e.status===401)throw e;return null})}
+function pkLoad(){
+  if(pkList.length&&Date.now()-pkAt<600000)return Promise.resolve();
+  return Promise.all([pkGet('/recently-played?limit=50'),pkGet('/me/playlists?limit=50'),pkGet('/me/albums?limit=30')]).then(function(r){
+    if(!r[0]&&!r[1]&&!r[2])throw new Error('목록 없음');
+    var out=[{liked:true,name:'좋아요 표시한 곡'}],seen={},recent=0,lists={};
+    function add(x){if(x.c&&!seen[x.c]){seen[x.c]=1;out.push(x);return true}}
+    (r[1]||[]).forEach(function(p){if(p)lists[p.uri]={c:p.uri,name:p.name,img:pkImg(p.images)}});
+    // 최근에 들은 앨범과 목록 6개를 맨 앞에 둔다.
+    (r[0]||[]).forEach(function(x){
+      var c=x.context&&x.context.uri,a=x.track&&x.track.album;
+      if(!c||recent>=6)return;
+      if(lists[c]?add(lists[c]):/:album:/.test(c)&&a&&add({c:c,name:a.name,img:pkImg(a.images)}))recent++;
+    });
+    (r[1]||[]).forEach(function(p){if(p)add(lists[p.uri])});
+    (r[2]||[]).forEach(function(x){var a=x.album;if(a)add({c:a.uri,name:a.name,img:pkImg(a.images)})});
+    pkList=out;pkAt=Date.now();
+  });
+}
+function pkDraw(){
+  el('pl').innerHTML=pkList.map(function(x,k){
+    return'<button data-k="'+k+'"><div'+(x.img?' style="background-image:url(&quot;'+esc(encodeURI(x.img))+'&quot;)"':'')+'>'+(x.img?'':'<svg viewBox="0 0 24 24"><path d="M12 21 3.500 12.500a5.300 5.300 0 0 1 8.500-6 5.300 5.300 0 0 1 8.500 6z"/></svg>')+'</div><span>'+esc(x.name)+'</span></button>';
+  }).join('');
+}
+function pkOpen(){
+  muSayEnd=0;pkEnd=Date.now()+60000;el('pk').className='pk on';el('pl').scrollTop=0;
+  if(pkList.length)pkDraw();else el('pl').innerHTML='<p>목록을 불러오는 중…</p>';
+  pkLoad().then(function(){if(pkEnd)pkDraw()},function(e){
+    if(pkEnd&&!pkList.length)el('pl').innerHTML='<p>'+(e.status===403||muLogin?'재생목록을 보려면 Spotify에 다시 로그인해 주세요.':'목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')+'</p>';
+  });
+}
+function pkClose(){pkEnd=0;el('pk').className='pk';el('pl').innerHTML=''}
+el('lb').onclick=function(){if(!load())return;sdkWake();if(pkEnd)pkClose();else pkOpen()};
+el('px').onclick=pkClose;
+el('pl').onscroll=function(){if(pkEnd)pkEnd=Date.now()+60000};
+el('pl').onclick=function(e){
+  var b=e.target.closest('button'),x=b&&pkList[+b.getAttribute('data-k')];
+  if(!x)return;
+  sdkWake();pkClose();muTell('트는 중…');
+  muLast=x.liked?{liked:true}:{c:x.c};store('muLast',muLast);
+  (x.liked?muLiked():muStart({context_uri:x.c})).catch(muFail);
+};
+function muSkip(way){
+  sdkWake();
+  if(mu&&devId&&mu.dev===devId){muSeq++;muNext=Date.now()+800;(way==='next'?player.nextTrack():player.previousTrack()).catch(muFail)}
+  else muSend('POST','/'+way).catch(muFail);
+}
+el('pb').onclick=function(){muSkip('previous')};
+el('nb').onclick=function(){muSkip('next')};
 el('v').oninput=function(){muDrag=true;this.style.setProperty('--v',this.value+'%')};
 el('v').onchange=function(){
   var d=mu&&mu.dev,n=+this.value;muDrag=false;
@@ -511,9 +623,9 @@ function paint(){
   txt('t',now.getHours()+':'+p(now.getMinutes()));
   txt('d',(now.getMonth()+1)+'월 '+now.getDate()+'일 '+'일월화수목금토'[now.getDay()]+'요일');
   el('pv').style.display=preview>=0?'flex':'none';
-  if(preview>=0)txt('pt','미리 보기 '+VERSION);
+  if(preview>=0)txt('pt','미리 보기 '+VERSION+' · 재생기 '+sdkSay);
   if(now.getSeconds()===0){paintWx();paintEv()}
-  busTick(+now);wxTick(+now);evTick(+now);phTick(+now);muTick(+now);paintBus(+now);paintMu();
+  busTick(+now);wxTick(+now);evTick(+now);phTick(+now);muTick(+now);if(pkEnd&&+now>pkEnd)pkClose();paintBus(+now);paintMu();
 }
 // 확인용: 시계를 누르면 세 화면을 차례로 보고, 3분 뒤 원래대로 돌아간다.
 el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+180000;paint()};
@@ -548,6 +660,7 @@ if(!load())openSet();
 // ===== 새 버전 =====
 // 새 버전이 올라오면 저장된 예전 페이지 대신 새 페이지를 연다.
 function update(){
+  if(mu&&mu.on&&devId&&mu.dev===devId)return; // 대시보드가 노래를 트는 중에는 끊지 않는다.
   fetch('./?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){
     var m=x.match(/var VERSION='([^']+)'/);
     if(m&&m[1]!==VERSION&&location.search!=='?v='+m[1])location.replace('./?v='+m[1]);
@@ -555,7 +668,7 @@ function update(){
 }
 update();document.addEventListener('visibilitychange',function(){if(!document.hidden){muNext=0;update()}});
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
-document.addEventListener('touchmove',function(e){if(e.target!==el('v'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',function(e){if(e.target!==el('v')&&!el('pl').contains(e.target))e.preventDefault()},{passive:false});
 paintWx();paintEv();paint();
 setInterval(paint,1000);
 </script></body></html>
