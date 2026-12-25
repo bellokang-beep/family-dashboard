@@ -11,7 +11,8 @@ body{position:relative}
 body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;-webkit-user-select:none;user-select:none;color:var(--ink);background:var(--bg)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
 svg{display:block;fill:currentColor}
-.ph{position:absolute;background:url(sample.jpg) center/cover}
+.ph{position:absolute;background:url(sample.jpg) center/cover;isolation:isolate;overflow:hidden;touch-action:none}
+.ph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ph img.on{opacity:1;transition:opacity 1.5s}
 .date{font-size:20px;font-weight:500}.time{font-weight:500;line-height:.86;letter-spacing:-.04em}
 .wx b{font-weight:500;letter-spacing:-.04em;line-height:1}.wx p{font-size:18px;line-height:1.5}
 .rain{font-weight:600}.air{margin-left:14px}.a .air{display:block;margin:0}
@@ -75,7 +76,7 @@ svg{display:block;fill:currentColor}
 .night .in{left:0;top:0;padding:0}.night .time{font-size:190px;margin-top:26px}
 }
 </style></head><body>
-<div class="ph"></div>
+<div class="ph" id="ph"><img id="p0" alt=""><img id="p1" alt=""></div>
 <section class="bus" id="bus"><div class="bh"><b>171</b>독립문 정류장<span id="ago"></span></div><div id="warn">갱신 안 됨</div>
 <div class="cnt" id="c"><div class="min" id="m"></div><div class="sec" id="s"></div></div>
 <div class="nx"><p id="n1"></p><p id="n2"></p></div><div class="rt" id="rt"></div>
@@ -92,16 +93,17 @@ svg{display:block;fill:currentColor}
 <label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form>
 <script>
-// 4단계: 날씨·버스·일정은 실제 값, 음악·사진은 아직 예시.
+// 5단계: 날씨·버스·일정·사진은 실제 값, 음악은 아직 예시.
 var CONFIG={
   busDays:[1,2,3,4,5],          // 버스 화면이 나오는 요일 (0 일요일 ~ 6 토요일), 공휴일은 자동 제외
   busStart:'7:00',busEnd:'8:00', // 버스 화면 시작·종료 시각
   busEverySec:15,               // 버스 갱신 간격(초)
   weatherEveryMin:10,           // 날씨 갱신 간격(분)
   eventsEveryMin:10,            // 일정 갱신 간격(분)
+  photoEverySec:45,             // 사진이 바뀌는 간격(초)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='1.6';
+var VERSION='1.7';
 var MODES=['a day','a am','a day empty','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -113,12 +115,12 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 // ===== 서버(Apps Script) 연결. 주소와 비밀 키는 이 기기의 저장 공간에만 둔다. =====
 var URL_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 function load(){return store('server')}
-function api(action,cfg,limit){
+function api(action,cfg,limit,id){
   cfg=cfg||load();
   if(!cfg)return Promise.reject(new Error('연결 설정이 없습니다'));
   var c=new AbortController(),t=setTimeout(function(){c.abort()},limit||20000);
   // 헤더를 붙이지 않아야 브라우저가 사전 확인(CORS preflight)을 보내지 않는다.
-  return fetch(cfg.url,{method:'POST',body:JSON.stringify({key:cfg.key,action:action}),signal:c.signal,credentials:'omit'})
+  return fetch(cfg.url,{method:'POST',body:JSON.stringify({key:cfg.key,action:action,id:id}),signal:c.signal,credentials:'omit'})
     .then(function(r){if(!r.ok)throw new Error('서버 응답 '+r.status);return r.json()})
     .then(function(j){clearTimeout(t);if(!j.ok)throw new Error(j.error==='unauthorized'?'비밀 키가 맞지 않습니다':j.error);return j},
       function(e){clearTimeout(t);throw e.name==='AbortError'?new Error('응답이 너무 늦습니다'):e});
@@ -258,6 +260,95 @@ function paintEv(){
   if(el('ev').innerHTML!==h)el('ev').innerHTML=h;
 }
 
+// ===== 사진 =====
+// 한 번 받은 사진은 아이패드에 보관해 다시 받지 않는다. 화면에는 최대 두 장만 올려 메모리를 아낀다.
+var photos=store('photos')||[],phPos=store('phPos')||{},phQueue=[],phId='',phCur=null,phNext=0,phBusy=false,plNext=0,plBusy=false,phDrag=null;
+var PHOTO_KEEP=300;
+function phKey(id){return'./photo-'+id}
+function phCache(){return window.caches?caches.open('photos'):Promise.reject(new Error('보관함 없음'))}
+function phTick(now){
+  if(!/day/.test(current)||!load()||phDrag)return;
+  if(!plBusy&&now>=plNext){
+    plBusy=true;
+    api('photos').then(function(j){
+      plBusy=false;plNext=Date.now()+30*60000;
+      if(j.ids.join()!==photos.join()){photos=j.ids;phQueue=[];store('photos',photos)}
+      phClean();
+    },function(){plBusy=false;plNext=Date.now()+60000});
+  }
+  if(phBusy||now<phNext||!photos.length)return;
+  if(!phQueue.length)phShuffle();
+  var id=phQueue.shift();
+  if(id===phId){phNext=now+CONFIG.photoEverySec*1000;return}
+  phBusy=true;
+  phGet(id).then(function(b){return phShow(b,id)}).then(function(){
+    phBusy=false;phNext=Date.now()+CONFIG.photoEverySec*1000;
+  },function(){
+    phBusy=false;phNext=Date.now()+10000;
+    phCache().then(function(c){return c.delete(phKey(id))}).catch(function(){});
+  });
+}
+function phShuffle(){
+  phQueue=photos.slice();
+  for(var i=phQueue.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=phQueue[i];phQueue[i]=phQueue[j];phQueue[j]=t}
+  if(phQueue.length>1&&phQueue[0]===phId)phQueue.push(phQueue.shift());
+}
+function phGet(id){
+  return phCache().then(function(c){return c.match(phKey(id))}).then(function(r){return r&&r.blob()},function(){}).then(function(b){
+    if(b&&b.size)return b;
+    return api('photo',null,30000,id).then(function(j){
+      var s=atob(j.data),a=new Uint8Array(s.length);
+      for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+      b=new Blob([a],{type:j.type});
+      phCache().then(function(c){return c.keys().then(function(k){if(k.length<PHOTO_KEEP)return c.put(phKey(id),new Response(b,{headers:{'Content-Type':j.type}}))})}).catch(function(){});
+      return b;
+    });
+  });
+}
+function phShow(blob,id){
+  return new Promise(function(done,fail){
+    var next=phCur===el('p0')?el('p1'):el('p0'),old=phCur,url=URL.createObjectURL(blob);
+    next.onerror=function(){next.onload=next.onerror=null;next.removeAttribute('src');URL.revokeObjectURL(url);fail(new Error('사진을 열 수 없습니다'))};
+    next.onload=function(){
+      next.onload=next.onerror=null;next.url=url;
+      phPlace(next,phPos[id]);
+      next.style.zIndex=2;if(old)old.style.zIndex=1;
+      next.getBoundingClientRect();next.className='on';
+      phCur=next;phId=id;
+      // 다 바뀐 뒤 앞 사진을 메모리에서 지운다.
+      setTimeout(function(){if(old){old.className='';old.removeAttribute('src');URL.revokeObjectURL(old.url)}done()},1700);
+    };
+    next.src=url;
+  });
+}
+// 따로 맞춘 적이 없으면 가로는 가운데, 세로는 얼굴이 있기 쉬운 조금 위쪽을 보여준다.
+function phPlace(img,pos){pos=pos||[50,40];img.style.objectPosition=pos[0]+'% '+pos[1]+'%'}
+function phClean(){
+  var pos={};photos.forEach(function(id){if(phPos[id])pos[id]=phPos[id]});phPos=pos;store('phPos',phPos);
+  phCache().then(function(c){return c.keys().then(function(ks){
+    return Promise.all(ks.map(function(k){return photos.indexOf(k.url.split('/photo-')[1])<0?c.delete(k):null}));
+  })}).catch(function(){});
+}
+// 사진을 끌면 보이는 위치를 옮겨 저장하고, 짧게 누르면 다음 사진으로 넘어간다.
+el('ph').onpointerdown=function(e){
+  if(!phCur||phBusy||!e.isPrimary)return;
+  var w=phCur.clientWidth,h=phCur.clientHeight,k=Math.max(w/phCur.naturalWidth,h/phCur.naturalHeight),q=phPos[phId]||[50,40];
+  phDrag={x:e.clientX,y:e.clientY,ox:phCur.naturalWidth*k-w,oy:phCur.naturalHeight*k-h,p:q,q:q,moved:false};
+  try{this.setPointerCapture(e.pointerId)}catch(x){}
+};
+el('ph').onpointermove=function(e){
+  var g=phDrag;if(!g||!e.isPrimary)return;
+  var dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.moved&&Math.abs(dx)+Math.abs(dy)<10)return;
+  function at(p,d,over){return over<1?p:Math.round(Math.max(0,Math.min(100,p-d/over*100)))}
+  g.moved=true;g.q=[at(g.p[0],dx,g.ox),at(g.p[1],dy,g.oy)];phPlace(phCur,g.q);
+};
+el('ph').onpointerup=function(){
+  var g=phDrag;if(!g)return;phDrag=null;
+  if(g.moved){phPos[phId]=g.q;store('phPos',phPos);phNext=Date.now()+CONFIG.photoEverySec*1000}else phNext=0;
+};
+el('ph').onpointercancel=function(){if(phDrag)phPlace(phCur,phDrag.p);phDrag=null};
+
 // ===== 1초마다 =====
 function paint(){
   var now=new Date();
@@ -268,7 +359,7 @@ function paint(){
   el('pv').style.display=preview>=0?'flex':'none';
   if(preview>=0)txt('pt','미리 보기 '+VERSION);
   if(now.getSeconds()===0){paintWx();paintEv()}
-  busTick(+now);wxTick(+now);evTick(+now);paintBus(+now);
+  busTick(+now);wxTick(+now);evTick(+now);phTick(+now);paintBus(+now);
 }
 // 확인용: 시계를 누르면 네 화면을 차례로 보고, 3분 뒤 원래대로 돌아간다.
 el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+180000;paint()};
@@ -296,7 +387,7 @@ el('set').onsubmit=function(e){
   if(!cfg.key){m.textContent='비밀 키를 입력해 주세요.';return}
   document.activeElement.blur();el('sv').disabled=true;m.textContent='연결하는 중…';
   api('ping',cfg).then(function(){
-    store('server',cfg);el('sk').value='';wxNext=busNext=evNext=0;
+    store('server',cfg);el('sk').value='';wxNext=busNext=evNext=plNext=0;
     m.textContent='서버 연결 성공, 저장했습니다. 닫기를 누르세요.';
   }).catch(function(x){m.textContent='연결 실패: '+x.message}).then(function(){el('sv').disabled=false});
 };
