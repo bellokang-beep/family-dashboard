@@ -20,7 +20,9 @@ svg{display:block;fill:currentColor}
 .ev div{display:flex;font-size:19px;line-height:1.75}.ev span{width:104px;color:var(--dim)}.ev span{flex:none}.ev b{font-weight:600;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mu{display:flex;align-items:center}.cv{width:60px;height:60px;flex:none;border-radius:4px;overflow:hidden}
 .mu .n{flex:1;min-width:0;margin-left:16px;font-size:18px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
-.vol{height:44px;display:flex;align-items:center}
+.vol{height:44px;display:none;align-items:center}.vol.on{display:flex}
+#cv{display:block;width:100%;height:100%;object-fit:cover}.cv.no{visibility:hidden}.mu .n div,.mu .n small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mn{font-size:15px;color:var(--dim);margin-top:10px}#mn:empty{display:none}
 #v{-webkit-appearance:none;appearance:none;width:100%;height:3px;touch-action:none;background:linear-gradient(90deg,currentColor var(--v,45%),var(--rule) var(--v,45%));color:inherit}
 #v::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:10px;background:var(--ink);box-shadow:none}
 /* 버스 */
@@ -46,10 +48,10 @@ svg{display:block;fill:currentColor}
 .a .nx{position:absolute;left:48px;right:48px;bottom:122px;display:flex;justify-content:space-between}.a .rt{position:absolute;left:48px;right:48px;bottom:44px}
 
 .none{display:none;flex:1;font-size:18px;color:var(--dim)}
-/* 일정도 음악도 없을 때 */
-.empty .ev,.empty .vol,.empty .cv,.empty .mu .n,.empty .mu button:not(#pp){display:none}.empty .none{display:block}
+/* 음악이 없을 때 */
+.mu.off .cv,.mu.off .n,.mu.off button:not(#pp){display:none}.mu.off .none{display:block}
 /* 밤 11시~아침 6시 */
-.night{--bg:#000;--ink:#8b8378}.night .ph,.night .wx,.night .ev,.night .mu,.night .vol{display:none}
+.night{--bg:#000;--ink:#8b8378}.night .ph,.night .wx,.night .ev,.night .mu,.night .vol,.night #mn{display:none}
 .night .in{left:0;padding:0;align-items:center;justify-content:center}.night .time{font-size:190px;margin:26px 0 0}
 #pv{display:none;position:absolute;z-index:9;left:48px;bottom:4px;font-size:13px;color:#fff;align-items:center}#pv button{width:auto;height:32px;padding:0 10px;font-weight:600;text-decoration:underline}
 /* 버스: 숫자 대신 글자, 경고, 노선도 */
@@ -84,16 +86,16 @@ svg{display:block;fill:currentColor}
 <main class="in"><div class="date" id="d"></div><div class="time" id="t"></div>
 <div class="wx"><b id="wt"></b><div><p id="wd"></p><p><span id="wh"></span><span class="air" id="wa"></span></p><p class="rain" id="wr"></p></div></div>
 <div class="ev" id="ev"></div>
-<div class="mu"><div class="none">재생 중인 음악 없음</div><div class="cv"><svg viewBox="0 0 60 60"><path fill="#d8472b" d="M0 0h60v60H0z"/><circle cx="30" cy="60" r="34" fill="#f3e3c8"/></svg></div><div class="n">재생 중인 곡<small>가수 이름</small></div>
-<button aria-label="이전 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button aria-label="다음 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div>
-<div class="vol"><input id="v" type="range" value="45" aria-label="볼륨"></div></main>
+<div class="mu off" id="mu"><div class="none" id="no">재생 중인 음악 없음</div><div class="cv no" id="cb"><img id="cv" alt=""></div><div class="n"><div id="mt1"></div><small id="mt2"></small></div>
+<button id="pb" aria-label="이전 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="nb" aria-label="다음 곡"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div>
+<div id="mn"></div><div class="vol" id="vo"><input id="v" type="range" value="45" aria-label="볼륨"></div></main>
 <div id="pv"><span id="pt"></span><button id="os">연결 설정</button></div>
 <form id="set" autocomplete="off"><h1>서버 연결</h1><p>이 아이패드에만 저장됩니다. 처음 한 번만 입력하세요.</p>
 <label>웹 앱 주소<input id="su" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
 <label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form>
 <script>
-// 5단계: 날씨·버스·일정·사진은 실제 값, 음악은 아직 예시.
+// 6단계: 날씨·버스·일정·사진·음악 모두 실제 값.
 var CONFIG={
   busDays:[1,2,3,4,5],          // 버스 화면이 나오는 요일 (0 일요일 ~ 6 토요일), 공휴일은 자동 제외
   busStart:'7:00',busEnd:'8:00', // 버스 화면 시작·종료 시각
@@ -101,10 +103,11 @@ var CONFIG={
   weatherEveryMin:10,           // 날씨 갱신 간격(분)
   eventsEveryMin:10,            // 일정 갱신 간격(분)
   photoEverySec:45,             // 사진이 바뀌는 간격(초)
+  musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='1.7';
-var MODES=['a day','a am','a day empty','a night'];
+var VERSION='1.8';
+var MODES=['a day','a am','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
 function mins(s){var a=s.split(':');return a[0]*60+ +a[1]}
@@ -127,7 +130,7 @@ function api(action,cfg,limit,id){
 }
 
 // ===== 화면 전환 =====
-var wx=store('wx')||{},on=true,current='',preview=-1,previewEnd=0;
+var wx=store('wx')||{},current='',preview=-1,previewEnd=0;
 function dateKey(d){return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function autoMode(d){
   var n=d.getHours()*60+d.getMinutes();
@@ -135,10 +138,9 @@ function autoMode(d){
   if(CONFIG.busDays.indexOf(d.getDay())>=0&&n>=mins(CONFIG.busStart)&&n<mins(CONFIG.busEnd)&&(wx.holidays||[]).indexOf(dateKey(d))<0)return'a am';
   return'a day';
 }
-function play(v){on=v;el('pp').querySelector('path').setAttribute('d',v?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z')}
 function setMode(m){
   if(m===current)return;
-  current=m;document.body.className=m;play(!/empty/.test(m));
+  current=m;document.body.className=m;
   bus=null;busFrom=Date.now();busNext=0;busFails=0;el('bus').className='bus';
 }
 
@@ -349,6 +351,108 @@ el('ph').onpointerup=function(){
 };
 el('ph').onpointercancel=function(){if(phDrag)phPlace(phCur,phDrag.p);phDrag=null};
 
+// ===== 음악(Spotify) =====
+// 서버에서는 한 시간짜리 토큰만 받고, 재생 상태와 조작은 Spotify에 직접 요청한다.
+var mu=null,muTok='',muEnd=0,muWait=null,muNext=0,muBusy=false,muSeq=0,muAt=0,muPaused=0,muSay='',muSayEnd=0,muLogin=false,muDays=999,muDrag=false,muNoVol='';
+function muToken(){
+  if(muTok&&Date.now()<muEnd)return Promise.resolve(muTok);
+  if(!muWait)muWait=api('music').then(function(j){
+    muWait=null;muLogin=false;muTok=j.token;muDays=j.days;muEnd=Date.now()+(j.left-60)*1000;return muTok;
+  },function(e){muWait=null;muLogin=e.message==='login';throw e});
+  return muWait;
+}
+function sp(method,path,again){
+  return muToken().then(function(tok){
+    var c=new AbortController(),t=setTimeout(function(){c.abort()},10000);
+    return fetch('https://api.spotify.com/v1/me/player'+path,{method:method,headers:{Authorization:'Bearer '+tok},signal:c.signal,credentials:'omit',cache:'no-store'}).then(function(r){
+      if(r.status===401&&!again){clearTimeout(t);if(muTok===tok)muTok='';return sp(method,path,true)}
+      if(!r.ok){
+        clearTimeout(t);
+        var e=new Error('Spotify '+r.status);e.status=r.status;e.wait=+r.headers.get('Retry-After')||30;throw e;
+      }
+      // 조작 명령의 답은 비어 있거나 JSON이 아닐 수 있어 읽지 않는다.
+      return(method!=='GET'||r.status===204?Promise.resolve(null):r.json()).then(function(j){clearTimeout(t);return j});
+    },function(e){clearTimeout(t);throw e});
+  });
+}
+function muTick(now){
+  if(/night/.test(current)||muBusy||now<muNext||!load())return;
+  var seq=muSeq;muBusy=true;
+  sp('GET','?additional_types=track,episode').then(function(j){
+    muBusy=false;
+    // 확인하는 사이에 버튼을 눌렀으면 옛 상태이므로 버린다.
+    if(seq!==muSeq)return;
+    var t=Date.now(),i=j&&j.item,ep=i&&i.type==='episode',d=j&&j.device||{};
+    muAt=t;
+    mu=!j||!j.device&&!i?null:{
+      on:!!j.is_playing,
+      title:i?i.name:j.currently_playing_type==='ad'?'광고':'재생 중',
+      by:!i?'':ep?(i.show?i.show.name:''):(i.artists||[]).map(function(a){return a.name}).join(', '),
+      cover:cover(!i?[]:ep?i.images||(i.show||{}).images:(i.album||{}).images),
+      vol:d.supports_volume&&d.volume_percent!=null&&muNoVol!==d.id?d.volume_percent:null,dev:d.id
+    };
+    if(!mu||mu.on)muPaused=0;else if(!muPaused)muPaused=t;
+    var every=CONFIG.musicEverySec*1000,left=mu&&mu.on&&i?i.duration_ms-j.progress_ms+500:every;
+    muNext=t+(mu&&mu.on?Math.max(1000,Math.min(every,left)):every*2);
+    paintMu();
+  },function(e){
+    muBusy=false;
+    if(seq===muSeq)muNext=Date.now()+(muLogin?300000:e.status===429?e.wait*1000:15000);
+    paintMu();
+  });
+}
+// 화면 60px에 맞는 가장 작은 그림을 고른다.
+function cover(a){a=(a||[]).filter(function(x){return!x.width||x.width>=120}).sort(function(x,y){return(x.width||999)-(y.width||999)});return a.length?a[0].url:''}
+function paintMu(){
+  var now=Date.now(),lost=!muLogin&&now-muAt>180000,say=now<muSayEnd?muSay:'';
+  // 오래 멈춰 둔 곡은 재생 중인 음악이 없는 것으로 본다.
+  var off=!!say||!mu||muLogin||lost||(!mu.on&&now-muPaused>30*60000);
+  el('mu').className=off?'mu off':'mu';
+  txt('no',say||(muLogin?'Spotify 로그인 필요':lost&&muAt?'음악 정보를 못 받고 있어요':'재생 중인 음악 없음'));
+  el('pp').querySelector('path').setAttribute('d',!off&&mu.on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');
+  if(!off){
+    txt('mt1',mu.title);txt('mt2',mu.by);
+    if(el('cv').getAttribute('src')!==mu.cover){el('cb').className='cv no';if(mu.cover)el('cv').src=mu.cover;else el('cv').removeAttribute('src')}
+  }
+  var v=!off&&mu.vol!=null;
+  el('vo').className=v?'vol on':'vol';
+  if(v&&!muDrag&&+el('v').value!==mu.vol){el('v').value=mu.vol;el('v').style.setProperty('--v',mu.vol+'%')}
+  txt('mn',!muLogin&&muDays<=14?'Spotify 다시 로그인하기까지 '+muDays+'일 남음':'');
+}
+el('cv').onload=function(){el('cb').className='cv'};
+el('cv').onerror=function(){el('cb').className='cv no'};
+function muTell(s){muSay=s;muSayEnd=Date.now()+8000;paintMu()}
+function muSend(method,path){
+  muSeq++;muNext=Date.now()+10000;
+  var seq=muSeq;
+  return sp(method,path).then(function(){if(seq===muSeq)muNext=Date.now()+800},function(e){if(seq===muSeq)muNext=Date.now()+800;throw e});
+}
+function muFail(e){muTell(muLogin?'Spotify 로그인 필요':e.status===404?'Spotify 앱을 먼저 열어 주세요':e.status===403?'지금은 할 수 없는 동작이에요':'Spotify에 연결하지 못했어요')}
+el('pp').onclick=function(){
+  if(!load())return;
+  if(mu&&mu.on&&!el('mu').classList.contains('off')){mu.on=false;muPaused=Date.now();paintMu();muSend('PUT','/pause').catch(muFail);return}
+  if(mu){mu.on=true;muPaused=0}
+  muSayEnd=0;paintMu();
+  muSend('PUT','/play').catch(function(e){
+    if(e.status!==404)throw e;
+    // 쓰던 기기가 없으면 아이패드를 찾아 거기서 이어서 재생한다.
+    return sp('GET','/devices').then(function(j){
+      var d=(j&&j.devices||[]).filter(function(x){return/tablet/i.test(x.type)&&!x.is_restricted})[0];
+      if(!d)throw e;
+      return muSend('PUT','/play?device_id='+encodeURIComponent(d.id));
+    });
+  }).catch(function(e){if(mu)mu.on=false;muFail(e)});
+};
+el('pb').onclick=function(){muSend('POST','/previous').catch(muFail)};
+el('nb').onclick=function(){muSend('POST','/next').catch(muFail)};
+el('v').oninput=function(){muDrag=true;this.style.setProperty('--v',this.value+'%')};
+el('v').onchange=function(){
+  var d=mu&&mu.dev,n=+this.value;muDrag=false;
+  if(!mu)return;mu.vol=n;
+  // 볼륨을 받지 않는 기기면 막대를 숨긴다.
+  muSend('PUT','/volume?volume_percent='+n).catch(function(e){if(e.status===403){muNoVol=d;if(mu)mu.vol=null;paintMu()}else muFail(e)});
+};
+
 // ===== 1초마다 =====
 function paint(){
   var now=new Date();
@@ -359,12 +463,10 @@ function paint(){
   el('pv').style.display=preview>=0?'flex':'none';
   if(preview>=0)txt('pt','미리 보기 '+VERSION);
   if(now.getSeconds()===0){paintWx();paintEv()}
-  busTick(+now);wxTick(+now);evTick(+now);phTick(+now);paintBus(+now);
+  busTick(+now);wxTick(+now);evTick(+now);phTick(+now);muTick(+now);paintBus(+now);paintMu();
 }
-// 확인용: 시계를 누르면 네 화면을 차례로 보고, 3분 뒤 원래대로 돌아간다.
+// 확인용: 시계를 누르면 세 화면을 차례로 보고, 3분 뒤 원래대로 돌아간다.
 el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+180000;paint()};
-el('v').oninput=function(){this.style.setProperty('--v',this.value+'%')};
-el('pp').onclick=function(){play(!on)};
 
 // ===== 화면 크기 =====
 // 홈 화면 앱에서만: 브라우저가 알려 주는 높이와 상관없이 기기 화면 높이로 맞춘다(화면을 나눠 쓸 때는 제외).
@@ -387,7 +489,7 @@ el('set').onsubmit=function(e){
   if(!cfg.key){m.textContent='비밀 키를 입력해 주세요.';return}
   document.activeElement.blur();el('sv').disabled=true;m.textContent='연결하는 중…';
   api('ping',cfg).then(function(){
-    store('server',cfg);el('sk').value='';wxNext=busNext=evNext=plNext=0;
+    store('server',cfg);el('sk').value='';wxNext=busNext=evNext=plNext=muNext=0;
     m.textContent='서버 연결 성공, 저장했습니다. 닫기를 누르세요.';
   }).catch(function(x){m.textContent='연결 실패: '+x.message}).then(function(){el('sv').disabled=false});
 };
@@ -401,7 +503,7 @@ function update(){
     if(m&&m[1]!==VERSION&&location.search!=='?v='+m[1])location.replace('./?v='+m[1]);
   }).catch(function(){});
 }
-update();document.addEventListener('visibilitychange',function(){if(!document.hidden)update()});
+update();document.addEventListener('visibilitychange',function(){if(!document.hidden){muNext=0;update()}});
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v'))e.preventDefault()},{passive:false});
 paintWx();paintEv();paint();
