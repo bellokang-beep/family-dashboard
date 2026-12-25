@@ -14,11 +14,14 @@ svg{display:block;fill:currentColor}
 .ph{position:absolute;background:url(sample.jpg) center/cover;isolation:isolate;overflow:hidden;touch-action:none}
 .ph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ph img.on{opacity:1;transition:opacity 1.5s}
 .date{font-size:20px;font-weight:500}.time{font-weight:500;line-height:.86;letter-spacing:-.04em}
-.wx b{font-weight:500;letter-spacing:-.04em;line-height:1}.wx p{font-size:18px;line-height:1.5}
-.rain{font-weight:600}.air{margin-left:14px}.a .air{display:block;margin:0}
+.wx p{font-size:18px;line-height:1.5}
 .cnt{display:flex;align-items:baseline}.sec{margin-left:16px;white-space:nowrap}
-.ev div{display:flex;font-size:19px;line-height:1.75}.ev span{width:104px;color:var(--dim)}.ev span{flex:none}.ev b{font-weight:600;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mu{display:flex;flex-direction:column;justify-content:center}.tr{display:flex;align-items:center;min-width:0}.cv{width:72px;height:72px;flex:none;border-radius:4px;overflow:hidden}
+/* 일주일 달력: 오늘은 빨간 동그라미, 일정이 있는 날은 아래에 점 */
+.wk{display:flex;margin:0 -8px 8px}.wk div{flex:1;text-align:center;font-size:14px;font-weight:600;color:#6e4a3a}.wk b{display:block;width:36px;height:36px;margin:1px auto 0;border-radius:18px;font-size:21px;line-height:36px;font-weight:600;color:#33190f}
+.wk i{display:block;width:7px;height:7px;margin:2px auto 0;border-radius:4px}.wk .on i{background:#d5341a}.wk .red,.wk .red b{color:#d5341a}.wk .sat,.wk .sat b{color:#1c56c4}.wk .now b{background:#d5341a;color:#fff}
+.er{display:flex;font-size:20px;line-height:30px;color:#33190f}.er span{flex:none;width:112px;font-weight:600;color:#7d4b36}.er b{font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.er.td span{color:#d5341a;font-weight:700}
+.old{font-size:13px;color:#7d4b36}
+.mu{display:flex;flex-direction:column;justify-content:center}.tr{display:flex;align-items:center;min-width:0}.cv{width:66px;height:66px;flex:none;border-radius:4px;overflow:hidden}
 .mu .n{flex:1;min-width:0;margin-left:18px;font-size:20px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:16px;font-weight:400;color:var(--dim)}
 .vol{height:44px;display:none;align-items:center}.vol.on{display:flex}
 #cv{display:block;width:100%;height:100%;object-fit:cover}.cv.no{visibility:hidden}.mu .n div,.mu .n small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -40,13 +43,17 @@ svg{display:block;fill:currentColor}
 .a{--ink:#1c2422;--dim:#69736f;--rule:#a9b3ad;--bg:#e6e9e6}
 .a .ph,.a .bus{left:0;top:0;bottom:0;width:600px}
 .a .in{position:absolute;left:600px;right:0;top:0;bottom:0;display:flex;flex-direction:column}
-/* 시계·날씨·일정·음악은 선이나 상자 없이 바탕색으로만 나눈다 */
-.a .ck,.a .wx,.a .ev,.a .mu{padding:0 36px 0 40px}
-.a .ck{padding-top:36px;padding-bottom:34px}.a .time{font-size:128px;margin:20px 0 0 -7px}
-.a .wx{flex:1;background:#d5ddd9;display:flex;align-items:center}.a .wx b{font-size:58px;min-width:104px;padding-right:12px;white-space:nowrap;flex:none}
-.a .wx p{white-space:nowrap}.a .wx p:empty{display:none}
-.a .ev{height:152px;background:#f3f4f0;display:flex;flex-direction:column;justify-content:center}.a .ev:empty{display:none}
-.a .mu{min-height:216px;padding-top:20px;padding-bottom:14px;background:#c4cec9;--dim:#4d5753}
+/* 시계·날씨·비 알림·일정·음악은 선이나 상자 없이 바탕색으로 나눈다 */
+.a .ck,.a .wx,.a .ev,.a .mu,.a .um{padding:0 30px 0 36px}
+.a .ck{padding-top:24px;padding-bottom:22px;background:#fbf3e2;color:#231f1a}.a .date{font-size:22px;font-weight:600}.a .time{font-size:104px;margin:14px 0 0 -6px}
+.a .wx{flex:1;background:#b9dff4;color:#0c2f49;display:flex;flex-direction:column;justify-content:center}
+.w1{display:flex;align-items:center}#wi{flex:none;width:76px;height:76px;margin:0 10px 0 -6px}#wi:empty{display:none}.w1 b{flex:none;font-size:60px;font-weight:600;letter-spacing:-.05em;line-height:1;margin-right:16px}.w1 p{white-space:nowrap;font-weight:600}
+.w2{display:flex;margin-top:12px}.w2 div{flex:1;display:flex;align-items:center;font-size:15px;font-weight:500;line-height:1.25;white-space:nowrap}.w2 svg{flex:none;margin-right:10px}.w2 b{display:block;font-size:21px;font-weight:700}
+#wn{margin-top:12px;font-weight:600}#wn:empty{display:none}
+/* 비·눈 알림: 화면에서 가장 눈에 띄어야 한다 */
+.um{display:none;align-items:center;background:#ffd21f;color:#1a1a1a}.um.on{display:flex}.a .um{padding-top:10px;padding-bottom:10px}.um svg{flex:none;margin:0 14px 0 -4px}.um b{display:block;font-size:37px;font-weight:800;line-height:1.15;white-space:nowrap}.um span{font-size:19px;font-weight:700}
+.a .ev{min-height:190px;background:#ffd3bd;display:flex;flex-direction:column;justify-content:center}
+.a .mu{min-height:176px;padding-top:12px;padding-bottom:6px;background:#14483c;color:#fff;--ink:#fff;--dim:#b9d6cb;--rule:#4d7a6d}.a .none{color:#fff}
 .a .bus{background:#1f4fd8;padding:44px 48px}
 .a .min{font-size:430px;margin:56px 0 0 -22px}.a .two .min{font-size:300px;margin-top:130px}
 .a .nx{position:absolute;left:48px;right:48px;bottom:122px;display:flex;justify-content:space-between}.a .rt{position:absolute;left:48px;right:48px;bottom:44px}
@@ -56,10 +63,10 @@ svg{display:block;fill:currentColor}
 .mu.off .cv,.mu.off .n,.mu.off button:not(#pp){display:none}.mu.off .none{display:block}
 .mu.off{flex-flow:row wrap;align-items:center;justify-content:flex-start}.mu.off .tr{flex:1}.mu.off .bt{margin:0;width:113px}.mu.off #mn{width:100%}
 /* 버튼은 그림보다 훨씬 넓은 곳까지 눌린다 */
-.bt{display:flex;margin:10px -10px 0}.bt button{flex:1;width:auto;height:84px}.bt button:active{opacity:.35}
+.bt{display:flex;margin:4px -10px 0}.bt button{flex:1;width:auto;height:82px}.bt button:active{opacity:.35}
 /* 밤 11시~아침 6시 */
-.night{--bg:#000;--ink:#8b8378}.night .ph,.night .wx,.night .ev,.night .mu{display:none}
-.night .in{left:0;align-items:center;justify-content:center}.night .ck{padding:0;text-align:center}.night .time{font-size:190px;margin:26px 0 0}
+.night{--bg:#000;--ink:#8b8378}.night .ph,.night .wx,.night .um,.night .ev,.night .mu{display:none}
+.night .in{left:0;align-items:center;justify-content:center}.night .ck{padding:0;text-align:center;background:none;color:inherit}.night .time{font-size:190px;margin:26px 0 0}
 #pv{display:none;position:absolute;z-index:9;left:48px;bottom:4px;font-size:13px;color:#fff;align-items:center}#pv button{width:auto;height:32px;padding:0 10px;font-weight:600;text-decoration:underline}
 /* 버스: 숫자 대신 글자, 경고, 노선도 */
 .txt .min,.a .txt .min{font-size:120px;letter-spacing:-.05em;line-height:1.1;margin:120px 0 0 -4px;white-space:nowrap}
@@ -79,8 +86,9 @@ svg{display:block;fill:currentColor}
 /* 세로로 돌렸을 때: 사진(버스)은 위, 나머지는 아래 */
 @media (orientation:portrait){
 .a .ph,.a .bus{width:auto;right:0;bottom:auto;height:44%}
-.a .in{left:0;top:44%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.15fr}
-.a .ck,.a .wx,.a .ev,.a .mu{padding-left:32px;padding-right:24px}.a .ck{align-self:center}.a .time{font-size:112px;margin-top:16px}.a .ev{height:auto}.a .ev:empty+.mu{grid-column:1/3}.a .wx b{min-width:92px;font-size:52px}
+.a .in{left:0;top:44%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:stretch}
+.a .ck{display:flex;flex-direction:column;justify-content:center}.a .um{grid-column:1/3;justify-content:center}
+.a .ck,.a .wx,.a .ev,.a .mu{padding-left:28px;padding-right:22px}.a .time{font-size:112px}.w1 b{font-size:50px;margin-right:12px}#wi{width:66px;height:66px}#wi svg{width:66px;height:66px}
 .a .min{font-size:240px;margin-top:36px}.a .two .min{font-size:210px;margin-top:52px}.a .txt .min{font-size:100px;margin-top:60px}#map{top:100px}#warn{left:0;right:0;top:42px;text-align:center}#pv{top:4px;bottom:auto}
 .night .in{left:0;top:0;display:flex}.night .ck{padding:0;align-self:auto}.night .time{font-size:190px;margin-top:26px}
 }
@@ -91,7 +99,8 @@ svg{display:block;fill:currentColor}
 <div class="nx"><p id="n1"></p><p id="n2"></p></div><div class="rt" id="rt"></div>
 <div id="map"><div id="mt"><span id="m1"></span><span id="m2"></span></div><div id="ml"></div><div id="mf"><span id="mg"></span><span id="mr"></span></div></div></section>
 <main class="in"><div class="ck"><div class="date" id="d"></div><div class="time" id="t"></div></div>
-<div class="wx"><b id="wt"></b><div><p id="wd"></p><p><span id="wh"></span><span class="air" id="wa"></span></p><p class="rain" id="wr"></p></div></div>
+<div class="wx"><div class="w1"><div id="wi"></div><b id="wt"></b><div><p id="wd"></p><p id="wh"></p></div></div><div class="w2" id="wa"></div><p id="wn"></p></div>
+<div class="um" id="um"><svg width="58" height="58" viewBox="0 0 24 24"><path d="M12 2.200a1 1 0 0 1 1 1v.7A9.500 9.500 0 0 1 21.500 13.400c-1.500-1.500-3.700-1.500-5 0-1-1.200-2.200-1.600-3.500-1.300V19a3 3 0 0 1-6 0 1 1 0 0 1 2 0 1 1 0 0 0 2 0v-6.900c-1.300-.3-2.500.1-3.500 1.300-1.300-1.500-3.500-1.500-5 0A9.500 9.500 0 0 1 11 3.900v-.7a1 1 0 0 1 1-1z"/></svg><div><b id="u1"></b><span id="u2"></span></div></div>
 <div class="ev" id="ev"></div>
 <div class="mu off" id="mu"><div class="tr"><div class="none" id="no">재생 중인 음악 없음</div><div class="cv no" id="cb"><img id="cv" alt=""></div><div class="n"><div id="mt1"></div><small id="mt2"></small></div></div>
 <div class="bt"><button id="pb" aria-label="이전 곡"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 4h2.500v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" aria-label="재생/일시정지"><svg width="50" height="50" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="nb" aria-label="다음 곡"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M16.500 4H19v16h-2.500zM4 4v16l11-8z"/></svg></button></div><div id="mn"></div><div class="vol" id="vo"><input id="v" type="range" value="45" aria-label="볼륨"></div></div></main>
@@ -112,7 +121,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='1.9';
+var VERSION='2.0';
 var MODES=['a day','a am','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -225,21 +234,48 @@ function wxTick(now){
   api('weather').then(function(j){
     wxBusy=false;wxNext=Date.now()+(j.weatherError?1:CONFIG.weatherEveryMin)*60000;
     wx={weather:j.weather||wx.weather,air:j.air||wx.air,airAt:j.air?Date.now():wx.airAt,holidays:j.holidays||wx.holidays};
-    store('wx',wx);paintWx();
+    store('wx',wx);paintWx();paintEv();
   },function(){wxBusy=false;wxNext=Date.now()+60000});
 }
 function old(t){return Date.now()-t>30*60000}
 function clock(t){var d=new Date(t);return(dateKey(d)===dateKey(new Date())?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+p(d.getMinutes())}
+// 날씨 그림. 번호는 Open-Meteo의 WMO 날씨 코드.
+function wxIcon(c,night){
+  if(c==null)return'';
+  var cl='<path fill="'+(c<=2?'#fff':'#6d8798')+'" d="M19 '+(c>3?42:50)+'a11 11 0 0 1 1-22 16 16 0 0 1 30-3 12.500 12.500 0 0 1-1 25z"/>',
+    sun=function(x,y,r){var h='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ff9d0a"/>';for(var i=0;i<8;i++)h+='<rect x="'+(x-2)+'" y="'+(y-r-9)+'" width="4" height="6" rx="2" fill="#ff9d0a" transform="rotate('+i*45+' '+x+' '+y+')"/>';return h},
+    moon=function(x,y){return'<path fill="#34508a" transform="translate('+x+' '+y+')" d="M10-17a18 18 0 1 0 10 25A15 15 0 0 1 10-17z"/>'},
+    drop=function(f){return[20,33,46].map(f).join('')},s;
+  if(c===0)s=night?moon(30,34):sun(32,32,15);
+  else if(c<=2)s=(night?moon(40,22):sun(43,20,10))+cl;
+  else if(c===3)s=cl;
+  else if(c===45||c===48)s='<g fill="#6d8798"><rect x="8" y="18" width="48" height="6" rx="3"/><rect x="14" y="30" width="42" height="6" rx="3"/><rect x="8" y="42" width="40" height="6" rx="3"/></g>';
+  else if(c>=71&&c<=77||c===85||c===86)s=cl+drop(function(x,i){return'<circle cx="'+x+'" cy="'+(i===1?57:51)+'" r="3.600" fill="#fff"/>'});
+  else if(c>=95)s=cl+'<path fill="#ffb400" d="M35 38 24 53h8l-4 10 14-16h-8l4-9z"/>';
+  else s=cl+drop(function(x,i){return'<rect x="'+(x-2)+'" y="'+(i===1?49:46)+'" width="4.500" height="12" rx="2.200" fill="#0f5fd6" transform="rotate(18 '+x+' 52)"/>'});
+  return'<svg width="76" height="76" viewBox="0 0 64 64">'+s+'</svg>';
+}
+// 미세먼지 얼굴. 등급이 나빠질수록 색과 표정이 바뀐다.
+var FACE=[['#1769e0','M8 14q4 4.500 8 0'],['#14894a','M8 15h8'],['#e8590c','M8 16.500q4-4 8 0'],['#c81e1e','M8 17q4-5.500 8 0']];
+function face(name,g){
+  return g==null?'':'<div><svg width="44" height="44" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.500" fill="'+FACE[g][0]+'"/><circle cx="8.500" cy="9.500" r="1.500" fill="#fff"/><circle cx="15.500" cy="9.500" r="1.500" fill="#fff"/><path d="'+FACE[g][1]+'" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/></svg><p style="font-size:inherit;line-height:inherit">'+name+'<b>'+GRADE[g]+'</b></p></div>';
+}
+function html(i,h){var e=el(i);if(e.shown!==h){e.shown=h;e.innerHTML=h}}
 function paintWx(){
-  var w=wx.weather,a=wx.air,s='';
+  var w=wx.weather,a=wx.air,H=new Date().getHours(),fresh=w&&!old(w.at),note='',wet;
   txt('wt',w?w.temp+'°':'–');
-  txt('wd',!w?'날씨 불러오는 중':old(w.at)?clock(w.at)+' 기준':w.diff==null?'':w.diff===0?'어제와 비슷해요':'어제보다 '+Math.abs(w.diff)+'° '+(w.diff>0?'높아요':'낮아요'));
+  html('wi',fresh?wxIcon(w.code,H<6||H>=19):'');
+  txt('wd',!w?'날씨 불러오는 중':!fresh?clock(w.at)+' 기준':w.diff==null?'':w.diff===0?'어제와 비슷해요':'어제보다 '+Math.abs(w.diff)+'° '+(w.diff>0?'높아요':'낮아요'));
   txt('wh',w&&w.hi!=null?'최고 '+w.hi+'° 최저 '+w.lo+'°':'');
   if(a){
-    s=[a.g10!=null?'미세먼지 '+GRADE[a.g10]:'',a.g25!=null?(a.g10!=null?'초미세 ':'초미세먼지 ')+GRADE[a.g25]:''].filter(Boolean).join(', ');
-    if(old(wx.airAt))s+=' ('+clock(wx.airAt)+')';else if(a.src==='forecast')s+=' (예보)';
-  }
-  txt('wa',s);txt('wr',w&&!old(w.at)?w.rain:'');
+    if(old(wx.airAt))note=' '+clock(wx.airAt);else if(a.src==='forecast')note=' 예보';
+    html('wa',face('미세먼지'+note,a.g10)+face('초미세먼지'+note,a.g25));
+  }else html('wa','');
+  // 비 소식은 노란 띠로, 없으면 우산이 필요 없다고 분명히 쓴다.
+  wet=fresh&&w.rain;
+  el('um').className=wet?'um on':'um';
+  if(wet){txt('u1',w.when||w.rain.split(',')[0]);txt('u2','우산 꼭 챙기세요')}
+  txt('wn',fresh&&!wet?'오늘은 우산이 없어도 돼요':'');
 }
 
 // ===== 가족 일정 =====
@@ -253,19 +289,27 @@ function evTick(now){
   },function(){evBusy=false;evNext=Date.now()+60000});
 }
 function paintEv(){
-  var now=Date.now(),t=new Date(),h='',n=0;
+  var now=Date.now(),t=new Date(),rows='',n=0,has=[],h='<div class="wk">',i,off=wx.holidays||[];
+  function day(ms){var d=new Date(ms);return Math.round((+new Date(d.getFullYear(),d.getMonth(),d.getDate())-day0)/86400000)}
   var day0=+new Date(t.getFullYear(),t.getMonth(),t.getDate());
   (ev.events||[]).forEach(function(e){
-    if(n>=3||Math.max(e.e,e.s+1)<=now)return;
-    var d=new Date(e.s),k=Math.round((+new Date(d.getFullYear(),d.getMonth(),d.getDate())-day0)/86400000);
+    if(Math.max(e.e,e.s+1)<=now)return;
+    var d=new Date(e.s),k=day(e.s),z=Math.min(6,day(Math.max(e.s,e.e-1)));
     if(k>6)return;
+    for(i=Math.max(0,k);i<=z;i++)has[i]=true;
+    if(n>=3)return;
     // 전날부터 이어지는 일정은 시각 없이 "오늘"로 쓴다.
     var time=e.d||k<0?'':' '+d.getHours()+':'+p(d.getMinutes()),w='일월화수목금토'[d.getDay()];
-    h+='<div><span>'+(k<=0?'오늘'+time:k===1?'내일'+time:time?w+time:w+'요일')+'</span><b>'+esc(e.t)+'</b></div>';n++;
+    rows+='<div class="er'+(k<=0?' td':'')+'"><span>'+(k<=0?'오늘'+time:k===1?'내일'+time:time?w+time:w+'요일')+'</span><b>'+esc(e.t)+'</b></div>';n++;
   });
+  for(i=0;i<7;i++){
+    var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),w=d.getDay();
+    h+='<div class="'+(w===0||off.indexOf(dateKey(d))>=0?'red':w===6?'sat':'')+(i?'':' now')+(has[i]?' on':'')+'">'+'일월화수목금토'[w]+'<b>'+d.getDate()+'</b><i></i></div>';
+  }
+  h+='</div>'+rows;
   // 한 시간 넘게 새로 받지 못한 일정은 언제 것인지 함께 보여준다.
-  if(n&&now-ev.at>3600000)h+='<div><span>'+clock(ev.at)+' 기준</span></div>';
-  if(el('ev').innerHTML!==h)el('ev').innerHTML=h;
+  if(n&&now-ev.at>3600000)h+='<div class="old">'+clock(ev.at)+' 기준</div>';
+  html('ev',h);
 }
 
 // ===== 사진 =====
