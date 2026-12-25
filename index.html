@@ -63,7 +63,9 @@ b{font-weight:600}i,u{font-style:normal;text-decoration:none}
 .pl span{display:block;margin-top:8px;height:52px;overflow:hidden}
 
 /* 밤 11시~아침 6시 */
-.night{--bg:#000;--ink:#8b8378}.night .pk,.night .ph,.night .now,.night .um,.night .ev,.night .mu,.night #eo{display:none}
+.night{--bg:#000;--ink:#8b8378}.night .pk,.night .ph,.night .now,.night .um,.night .ev,.night #eo,.night .mu.off:not(.say),.night .cv,.night .vol,.night #mn,.night #lb{display:none}
+/* 밤에도 음악이 나오는 동안에는 버튼을 어둡게 남긴다 */
+.night .mu{position:absolute;left:50%;bottom:40px;width:360px;margin-left:-180px;--dim:#69635a}.night .mu.off .mr{justify-content:center}.night .mu.off .bt{display:none}.night .mu .bt{margin-top:6px}
 .night .in{left:0;right:0;top:0;bottom:0;align-items:center;justify-content:center;text-align:center}.night .dt1{justify-content:center}.night #t{margin-left:0}
 
 #pv{display:none;position:absolute;z-index:9;left:0;bottom:0;width:552px;height:56px;padding:0 32px;color:#fff;align-items:center;white-space:nowrap}#pv button{padding:0 14px;text-decoration:underline}.am #pv{background:#20211f}.night #pv{color:inherit}
@@ -99,7 +101,6 @@ b{font-weight:600}i,u{font-style:normal;text-decoration:none}
 <label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form>
 <script>
-// 6단계: 날씨·버스·일정·사진·음악 모두 실제 값.
 var CONFIG={
   busDays:[1,2,3,4,5],          // 버스 화면이 나오는 요일 (0 일요일 ~ 6 토요일), 공휴일은 자동 제외
   busStart:'7:00',busEnd:'8:00', // 버스 화면 시작·종료 시각
@@ -108,9 +109,10 @@ var CONFIG={
   eventsEveryMin:10,            // 일정 갱신 간격(분)
   photoEverySec:45,             // 사진이 바뀌는 간격(초)
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
-  nightStart:'23:00',nightEnd:'6:00'
+  nightStart:'23:00',nightEnd:'6:00',
+  reloadAt:'4:00'               // 날마다 화면을 새로 여는 시각
 };
-var VERSION='4.0';
+var VERSION='4.1';
 var MODES=['a day','a am','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -145,7 +147,7 @@ function autoMode(d){
 function setMode(m){
   if(m===current)return;
   current=m;document.body.className=m;
-  bus=null;busFrom=Date.now();busNext=0;busFails=0;el('bus').className='bus';paintEv();
+  bus=null;busFrom=Date.now();busNext=0;busFails=0;el('bus').className='bus';run(paintEv);
 }
 
 // ===== 버스 =====
@@ -413,7 +415,9 @@ function sp(method,path,body,again){
   });
 }
 function muTick(now){
-  if(/night/.test(current)||muBusy||now<muNext||!load())return;
+  if(muBusy||now<muNext||!load())return;
+  // 밤에는 듣던 음악이 있을 때만 확인한다.
+  if(/night/.test(current)&&!(mu&&(mu.on||now-muPaused<30*60000)))return;
   var seq=muSeq;muBusy=true;
   sp('GET','?additional_types=track,episode').then(function(j){
     muBusy=false;
@@ -455,7 +459,7 @@ function paintMu(){
     if(el('cv').getAttribute('src')!==mu.cover){el('cb').className='cv no';if(mu.cover)el('cv').src=mu.cover;else el('cv').removeAttribute('src')}
   }
   var note=!muLogin&&muDays<=14?'Spotify 다시 로그인하기까지 '+muDays+'일 남음':'',v=!off&&mu.vol!=null&&!note;
-  el('mu').className=off?'mu off':'mu';
+  el('mu').className=off?say?'mu off say':'mu off':'mu';
   el('vo').className=v?'vol on':'vol';
   if(v&&!muDrag&&+el('v').value!==mu.vol){el('v').value=mu.vol;el('v').style.setProperty('--v',mu.vol+'%')}
   txt('mn',note);
@@ -507,6 +511,7 @@ function muGo(body){return muTarget().then(function(id){return muSend('PUT','/pl
 function muStart(body){muWant=null;return muGo(body).catch(function(e){if(e.status===404)muWant={body:body,at:Date.now()};throw e})}
 // 소리를 낼 기기가 없을 때: 이유를 보여주고 Spotify 앱을 여는 버튼을 준다.
 function noDev(){
+  if(/night/.test(current)){muTell('재생기가 연결되지 않았어요');return}
   var eme=[typeof MediaSource!=='undefined'?1:0,navigator.requestMediaKeySystemAccess?1:0,typeof WebKitMediaKeys!=='undefined'?1:0,navigator.standalone?1:0].join('');
   muSayEnd=0;pkEnd=Date.now()+90000;el('pk').className='pk on';
   el('pl').innerHTML='<p><b>대시보드 재생기가 켜지지 않았어요</b><br>아래 버튼으로 Spotify 앱을 연 뒤 대시보드로 돌아오면 '+(muWant?'고른 노래가 나와요.':'재생할 수 있어요.')+'</p><button class="go" data-app="1">Spotify 앱 열기</button><p class="why">이유: '+esc(sdkSay)+' ('+eme+')</p>';
@@ -615,6 +620,9 @@ el('v').onchange=function(){
 };
 
 // ===== 1초마다 =====
+// 기능 하나에서 오류가 나도 나머지는 계속 움직인다.
+function run(f,x){try{f(x)}catch(e){if(window.console)console.error(e)}}
+var minute=-1;
 function paint(){
   var now=new Date();
   if(preview>=0&&+now>previewEnd)preview=-1;
@@ -623,10 +631,10 @@ function paint(){
   txt('d',(now.getMonth()+1)+'월 '+now.getDate()+'일 '+'일월화수목금토'[now.getDay()]+'요일');
   el('pv').style.display=preview>=0?'flex':'none';
   if(preview>=0)txt('pt','미리 보기 '+VERSION+' · 재생기 '+sdkSay);
-  if(now.getSeconds()===0){paintWx();paintEv()}
-  busTick(+now);wxTick(+now);evTick(+now);phTick(+now);muTick(+now);if(pkEnd&&+now>pkEnd)pkClose();paintBus(+now);paintMu();
+  if(now.getMinutes()!==minute){minute=now.getMinutes();run(paintWx);run(paintEv)}
+  [busTick,wxTick,evTick,phTick,muTick,paintBus,paintMu,fitEv,dawn].forEach(function(f){run(f,+now)});
+  if(pkEnd&&+now>pkEnd)pkClose();
   if(hrEnd&&+now>hrEnd)el('now').onclick();
-  fitEv();
 }
 // 확인용: 시계를 누르면 세 화면을 차례로 보고, 3분 뒤 원래대로 돌아간다.
 el('t').onclick=function(){preview=((preview>=0?preview:MODES.indexOf(current))+1)%MODES.length;previewEnd=Date.now()+180000;paint()};
@@ -667,9 +675,23 @@ function update(){
     if(m&&m[1]!==VERSION&&location.search!=='?v='+m[1])location.replace('./?v='+m[1]);
   }).catch(function(){});
 }
+// 날마다 새벽에 한 번 화면을 새로 열어 메모리를 비운다. 음악이 나오면 멈출 때까지 미루고, 아침이 되면 다음 날로 넘긴다.
+// 인터넷이 끊겼을 때 새로 열면 빈 화면이 되므로 페이지를 받을 수 있는지 먼저 확인한다.
+var born=Date.now(),dawnNext=0;
+function reload(){location.reload()}
+function dawn(now){
+  var d=new Date(now),m=d.getHours()*60+d.getMinutes(),at=mins(CONFIG.reloadAt);
+  if(m<at||m>=mins(CONFIG.nightEnd)||now<dawnNext)return;
+  if(born>=+new Date(d.getFullYear(),d.getMonth(),d.getDate())+at*60000)return;
+  if(muWant||mu&&mu.on||el('set').className)return;
+  dawnNext=now+5*60000;
+  fetch('./?t='+now,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){if(/var VERSION='/.test(x)&&!(mu&&mu.on))reload()}).catch(function(){});
+}
+// 인터넷이 다시 연결되면 기다리지 않고 바로 새로 받는다.
+addEventListener('online',function(){var t=Date.now()+2000;wxNext=evNext=plNext=phNext=muNext=t;busNext=0;busFails=0});
 update();document.addEventListener('visibilitychange',function(){if(!document.hidden){muNext=0;update();muBack(5)}});
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v')&&!el('pl').contains(e.target))e.preventDefault()},{passive:false});
-paintWx();paintEv();paint();
+run(paintWx);run(paintEv);paint();
 setInterval(paint,1000);
 </script></body></html>
