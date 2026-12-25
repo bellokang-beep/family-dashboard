@@ -16,11 +16,15 @@ svg{display:block;fill:currentColor}
 .date{font-size:20px;font-weight:500}.time{font-weight:500;line-height:.86;letter-spacing:-.04em}
 .wx p{font-size:18px;line-height:1.5}
 .cnt{display:flex;align-items:baseline}.sec{margin-left:16px;white-space:nowrap}
-/* 일주일 달력: 오늘은 빨간 동그라미, 일정이 있는 날은 아래에 점 */
-.wk{display:flex;margin:0 -8px 8px}.wk div{flex:1;text-align:center;font-size:14px;font-weight:600;color:#6b5d4d}.wk b{display:block;width:36px;height:36px;margin:1px auto 0;border-radius:18px;font-size:21px;line-height:36px;font-weight:600;color:#30271e}
-.wk i{display:block;width:7px;height:7px;margin:2px auto 0;border-radius:4px}.wk .on i{background:#a33d29}.wk .red,.wk .red b{color:#a33d29}.wk .sat,.wk .sat b{color:#3f638a}.wk .now b{background:#a33d29;color:#fff}
-.er{display:flex;font-size:20px;line-height:30px;color:#30271e}.er span{flex:none;width:112px;font-weight:600;color:#6b5a48}.er b{font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.er.td span{color:#a33d29;font-weight:700}
-.old{font-size:13px;color:#6b5a48}
+/* 일주일 달력: 오늘은 붉은 동그라미, 일정이 있는 날은 밝은 동그라미 */
+.wk{display:flex;margin:0 -9px 12px}.wk div{flex:1;text-align:center;font-size:13px;line-height:16px;font-weight:600;color:#7a6b59}.wk b{display:block;width:34px;height:34px;margin:2px auto 0;border-radius:17px;font-size:19px;line-height:34px;font-weight:600;color:#30271e}
+.wk .red,.wk .red b{color:#a33d29}.wk .sat,.wk .sat b{color:#3f638a}.wk .on b{background:#f6f0e6;font-weight:700}.wk .now b{background:#a33d29;color:#fff}
+/* 가장 가까운 일정 하나를 크게, 그다음 둘은 작게 나란히 */
+.e1 span{display:block;font-size:18px;line-height:22px;font-weight:700;color:#6b5a48}.e1.td span{color:#a33d29}
+.e1 b{display:block;font-size:31px;line-height:38px;font-weight:700;letter-spacing:-.04em;color:#241d16;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.e1.solo b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.e1.nil b{font-size:22px;font-weight:600;color:#6b5a48}
+.e2{display:flex;margin-top:8px}.e2 div{flex:1;min-width:0}.e2 div+div{margin-left:20px}.e2 span{display:block;font-size:14px;line-height:18px;font-weight:600;color:#7a6b59}.e2 b{display:block;font-size:19px;line-height:24px;font-weight:600;color:#30271e;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.old{float:right;font-size:13px;line-height:22px;color:#6b5a48}
 .mu{display:flex;flex-direction:column;justify-content:center}.tr{display:flex;align-items:center;min-width:0}.cv{width:66px;height:66px;flex:none;border-radius:4px;overflow:hidden}
 .mu .n{flex:1;min-width:0;margin-left:18px;font-size:20px;font-weight:600;line-height:1.35}.mu .n small{display:block;font-size:16px;font-weight:400;color:var(--dim)}
 .vol{height:44px;display:none;align-items:center}.vol.on{display:flex}
@@ -59,7 +63,7 @@ svg{display:block;fill:currentColor}
 #wn{margin-top:12px;font-weight:600}#wn:empty{display:none}
 /* 비·눈 알림: 화면에서 가장 눈에 띄어야 한다 */
 .um{display:none;align-items:center;background:#dea73c;color:#1a1a1a}.um.on{display:flex}.a .um{padding-top:10px;padding-bottom:10px}.um svg{flex:none;margin:0 14px 0 -4px}.um b{display:block;font-size:37px;font-weight:800;line-height:1.15;white-space:nowrap}.um span{font-size:19px;font-weight:700}
-.a .ev{min-height:190px;background:#dbcfbf;display:flex;flex-direction:column;justify-content:center}
+.a .ev{min-height:190px;padding-top:10px;padding-bottom:10px;background:#dbcfbf;display:flex;flex-direction:column;justify-content:center}
 .a .mu{min-height:176px;padding-top:12px;padding-bottom:6px;background:#2a3532;color:#fff;--ink:#fff;--dim:#a9b7b1;--rule:#55645f}.a .none{color:#fff}
 .a .bus{background:#1f4fd8;padding:44px 48px}
 .a .min{font-size:430px;margin:56px 0 0 -22px}.a .two .min{font-size:300px;margin-top:130px}
@@ -93,7 +97,7 @@ svg{display:block;fill:currentColor}
 /* 세로로 돌렸을 때: 사진(버스)은 위, 나머지는 아래 */
 @media (orientation:portrait){
 .a .ph,.a .bus,.a .pk{width:auto;right:0;bottom:auto;height:44%}.pl button{width:20%}
-.a .in{left:0;top:44%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:stretch}
+.a .in{left:0;top:44%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;align-content:stretch}
 .a .ck{display:flex;flex-direction:column;justify-content:center}.a .um{grid-column:1/3;justify-content:center}
 .a .ck,.a .wx,.a .ev,.a .mu{padding-left:28px;padding-right:22px}.a .time{font-size:112px}.w1 b{font-size:50px;margin-right:12px}#wi{width:66px;height:66px}#wi svg{width:66px;height:66px}
 .a .min{font-size:240px;margin-top:36px}.a .two .min{font-size:210px;margin-top:52px}.a .txt .min{font-size:100px;margin-top:60px}#map{top:100px}#warn{left:0;right:0;top:42px;text-align:center}#pv{top:4px;bottom:auto}
@@ -129,7 +133,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='2.1';
+var VERSION='2.2';
 var MODES=['a day','a am','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -297,7 +301,7 @@ function evTick(now){
   },function(){evBusy=false;evNext=Date.now()+60000});
 }
 function paintEv(){
-  var now=Date.now(),t=new Date(),rows='',n=0,has=[],h='<div class="wk">',i,off=wx.holidays||[];
+  var now=Date.now(),t=new Date(),list=[],has=[],h='<div class="wk">',i,off=wx.holidays||[];
   function day(ms){var d=new Date(ms);return Math.round((+new Date(d.getFullYear(),d.getMonth(),d.getDate())-day0)/86400000)}
   var day0=+new Date(t.getFullYear(),t.getMonth(),t.getDate());
   (ev.events||[]).forEach(function(e){
@@ -305,19 +309,22 @@ function paintEv(){
     var d=new Date(e.s),k=day(e.s),z=Math.min(6,day(Math.max(e.s,e.e-1)));
     if(k>6)return;
     for(i=Math.max(0,k);i<=z;i++)has[i]=true;
-    if(n>=3)return;
+    if(list.length>=3)return;
     // 전날부터 이어지는 일정은 시각 없이 "오늘"로 쓴다.
-    var time=e.d||k<0?'':' '+d.getHours()+':'+p(d.getMinutes()),w='일월화수목금토'[d.getDay()];
-    rows+='<div class="er'+(k<=0?' td':'')+'"><span>'+(k<=0?'오늘'+time:k===1?'내일'+time:time?w+time:w+'요일')+'</span><b>'+esc(e.t)+'</b></div>';n++;
+    var time=e.d||k<0?'':' '+d.getHours()+':'+p(d.getMinutes());
+    list.push({now:k<=0,html:'<span>'+(k<=0?'오늘':k===1?'내일':'일월화수목금토'[d.getDay()]+'요일')+time+'</span><b>'+esc(e.t)+'</b>'});
   });
   for(i=0;i<7;i++){
     var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),w=d.getDay();
-    h+='<div class="'+(w===0||off.indexOf(dateKey(d))>=0?'red':w===6?'sat':'')+(i?'':' now')+(has[i]?' on':'')+'">'+'일월화수목금토'[w]+'<b>'+d.getDate()+'</b><i></i></div>';
+    h+='<div class="'+(w===0||off.indexOf(dateKey(d))>=0?'red':w===6?'sat':'')+(i?'':' now')+(has[i]?' on':'')+'">'+'일월화수목금토'[w]+'<b>'+d.getDate()+'</b></div>';
   }
-  h+='</div>'+rows;
+  h+='</div>';
   // 한 시간 넘게 새로 받지 못한 일정은 언제 것인지 함께 보여준다.
-  if(n&&now-ev.at>3600000)h+='<div class="old">'+clock(ev.at)+' 기준</div>';
-  html('ev',h);
+  if(ev.at&&now-ev.at>3600000)h+='<div class="old">'+clock(ev.at)+' 기준</div>';
+  if(list.length)h+='<div class="e1'+(list[0].now?' td':'')+(list.length===1?' solo':'')+'">'+list[0].html+'</div>';
+  else if(ev.at)h+='<div class="e1 nil"><b>이번 주는 일정이 없어요</b></div>';
+  if(list.length>1)h+='<div class="e2">'+list.slice(1).map(function(x){return'<div>'+x.html+'</div>'}).join('')+'</div>';
+  html('ev','<div>'+h+'</div>');
 }
 
 // ===== 사진 =====
@@ -415,7 +422,7 @@ var mu=null,muTok='',muEnd=0,muWait=null,muNext=0,muBusy=false,muSeq=0,muAt=0,mu
 function muToken(){
   if(muTok&&Date.now()<muEnd)return Promise.resolve(muTok);
   if(!muWait)muWait=api('music').then(function(j){
-    muWait=null;muLogin=false;muTok=j.token;muDays=j.days;muSdk=j.sdk;sdkLoad();muEnd=Date.now()+(j.left-60)*1000;return muTok;
+    muWait=null;muLogin=false;muTok=j.token;muDays=j.days;muSdk=j.sdk;sdkLoad();muEnd=Date.now()+(j.sdk?j.left-60:Math.min(300,j.left-60))*1000;return muTok;
   },function(e){muWait=null;muLogin=e.message==='login';throw e});
   return muWait;
 }
@@ -471,7 +478,7 @@ function paintMu(){
   // 오래 멈춰 둔 곡은 재생 중인 음악이 없는 것으로 본다.
   var off=!!say||!mu||muLogin||lost||(!mu.on&&now-muPaused>30*60000);
   el('mu').className=off?'mu off':'mu';
-  txt('no',say||(muLogin?'Spotify 로그인 필요':lost&&muAt?'음악 정보를 못 받고 있어요':'재생 중인 음악 없음'));
+  txt('no',say||(muLogin?'Spotify 허락 필요 (맥에서)':lost&&muAt?'음악 정보를 못 받고 있어요':'재생 중인 음악 없음'));
   el('pp').querySelector('path').setAttribute('d',!off&&mu.on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');
   if(!off){
     txt('mt1',mu.title);txt('mt2',mu.by);
@@ -490,7 +497,7 @@ function muSend(method,path,body){
   var seq=muSeq;
   return sp(method,path,body).then(function(){if(seq===muSeq)muNext=Date.now()+800},function(e){if(seq===muSeq)muNext=Date.now()+800;throw e});
 }
-function muFail(e){muTell(muLogin?'Spotify 로그인 필요':e.status===404?'Spotify 앱을 먼저 열어 주세요':e.status===403?'지금은 할 수 없는 동작이에요':'Spotify에 연결하지 못했어요')}
+function muFail(e){muTell(muLogin?'Spotify 허락 필요 (맥에서)':e.status===404?'Spotify 앱을 먼저 열어 주세요':e.status===403?'지금은 할 수 없는 동작이에요':'Spotify에 연결하지 못했어요')}
 
 // 이 페이지가 직접 재생기가 된다. 소리는 아이패드에 연결된 블루투스 스피커로 나간다.
 function sdkLoad(){
@@ -558,22 +565,23 @@ el('pp').onclick=function(){
 // ===== 재생목록 고르기 =====
 var pkList=[],pkAt=0,pkEnd=0;
 function pkImg(a){a=(a||[]).filter(function(x){return!x.width||x.width>=200}).sort(function(x,y){return(x.width||640)-(y.width||640)});return a.length?a[0].url:''}
-function pkGet(path){return sp('GET',path).then(function(j){return j&&j.items||[]},function(e){if(e.status===403||e.status===401)throw e;return null})}
+function pkGet(path){return sp('GET',path).then(function(j){return j&&j.items||[]},function(e){return e.status===403||muLogin?403:null})}
 function pkLoad(){
   if(pkList.length&&Date.now()-pkAt<600000)return Promise.resolve();
   return Promise.all([pkGet('/recently-played?limit=50'),pkGet('/me/playlists?limit=50'),pkGet('/me/albums?limit=30')]).then(function(r){
-    if(!r[0]&&!r[1]&&!r[2])throw new Error('목록 없음');
+    if(!r.some(Array.isArray)){var e=new Error('목록 없음');if(r.indexOf(403)>=0)e.status=403;throw e}
+    r=r.map(function(x){return Array.isArray(x)?x:[]});
     var out=[{liked:true,name:'좋아요 표시한 곡'}],seen={},recent=0,lists={};
     function add(x){if(x.c&&!seen[x.c]){seen[x.c]=1;out.push(x);return true}}
-    (r[1]||[]).forEach(function(p){if(p)lists[p.uri]={c:p.uri,name:p.name,img:pkImg(p.images)}});
+    r[1].forEach(function(p){if(p)lists[p.uri]={c:p.uri,name:p.name,img:pkImg(p.images)}});
     // 최근에 들은 앨범과 목록 6개를 맨 앞에 둔다.
-    (r[0]||[]).forEach(function(x){
+    r[0].forEach(function(x){
       var c=x.context&&x.context.uri,a=x.track&&x.track.album;
       if(!c||recent>=6)return;
       if(lists[c]?add(lists[c]):/:album:/.test(c)&&a&&add({c:c,name:a.name,img:pkImg(a.images)}))recent++;
     });
-    (r[1]||[]).forEach(function(p){if(p)add(lists[p.uri])});
-    (r[2]||[]).forEach(function(x){var a=x.album;if(a)add({c:a.uri,name:a.name,img:pkImg(a.images)})});
+    r[1].forEach(function(p){if(p)add(lists[p.uri])});
+    r[2].forEach(function(x){var a=x.album;if(a)add({c:a.uri,name:a.name,img:pkImg(a.images)})});
     pkList=out;pkAt=Date.now();
   });
 }
@@ -585,8 +593,9 @@ function pkDraw(){
 function pkOpen(){
   muSayEnd=0;pkEnd=Date.now()+60000;el('pk').className='pk on';el('pl').scrollTop=0;
   if(pkList.length)pkDraw();else el('pl').innerHTML='<p>목록을 불러오는 중…</p>';
+  if(!muSdk)muTok='';
   pkLoad().then(function(){if(pkEnd)pkDraw()},function(e){
-    if(pkEnd&&!pkList.length)el('pl').innerHTML='<p>'+(e.status===403||muLogin?'재생목록을 보려면 Spotify에 다시 로그인해 주세요.':'목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')+'</p>';
+    if(pkEnd&&!pkList.length)el('pl').innerHTML='<p>'+(e.status===403||muLogin?'<b>대시보드에 Spotify 사용 허락이 필요해요</b><br>아이패드의 Spotify 앱 로그인과는 별개예요.<br>맥에 열린 Spotify 화면에서 동의를 누른 뒤 다시 열어 주세요.':'목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')+'</p>';
   });
 }
 function pkClose(){pkEnd=0;el('pk').className='pk';el('pl').innerHTML=''}
