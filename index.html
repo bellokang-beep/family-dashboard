@@ -16,13 +16,15 @@ svg{display:block;fill:currentColor}
 .date{font-size:20px;font-weight:500}.time{font-weight:500;line-height:.86;letter-spacing:-.04em}
 .wx p{font-size:18px;line-height:1.5}
 .cnt{display:flex;align-items:baseline}.sec{margin-left:16px;white-space:nowrap}
-/* 일주일 달력: 날짜 바로 아래에 그날 일정. 일정이 없는 날은 좁게 둔다. */
-.dy{flex:1;min-width:0;padding:0 5px;color:#30271e}.dy.no{flex:.64}.dy.now{flex:1.2}.dy.now.no{flex:.84}.dy div{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:3px}
-.dy u{text-decoration:none;font-size:14px;margin-right:4px;font-weight:600;color:#7a6b59}.dy b{font-size:27px;line-height:30px;font-weight:700;letter-spacing:-.04em;margin-right:4px}.dy.no b{color:#8b7d6b}
+/* 일주일 달력: 일곱 칸의 너비와 글씨 크기가 모두 같다. 글씨 크기는 fitEv가 정한다. */
+.dy{flex:1;min-width:0;padding:0 7px 0 0;color:#30271e}.dy div{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:3px}
+.dy u{text-decoration:none;font-size:14px;margin-right:4px;font-weight:600;color:#7a6b59}.dy b{font-size:27px;line-height:30px;font-weight:700;letter-spacing:-.04em;margin-right:3px}.dy.no b{color:#8b7d6b}
 .dy.sat u,.dy.sat b{color:#3f638a}.dy.red u,.dy.red b,.dy.now u,.dy.now b{color:#a33d29}
-.dy p{margin-bottom:3px;font-size:17px;line-height:19px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}.dy i{display:block;font-style:normal;font-size:14px;line-height:16px;font-weight:500;color:#6b5a48}
-/* 하루에 일정이 하나씩만 있는 주는 글씨를 키워 칸을 채운다 */
-.ev.big{padding-top:15px}.big .dy.no{flex:.82}.big .dy.now.no{flex:1}.big .dy b{font-size:33px;line-height:38px}.big .dy div{margin-bottom:7px}.big .dy p{font-size:20px;line-height:24px;letter-spacing:-.04em;-webkit-line-clamp:4}.big .dy i{font-size:17px;line-height:21px;letter-spacing:-.02em}
+.dy p{margin-bottom:3px}.dy i{display:block;font-style:normal;font-size:14px;line-height:16px;font-weight:500;color:#6b5a48}
+.dy span{display:block;font-size:var(--f,15px);line-height:1.22;font-weight:700;letter-spacing:-.04em;word-break:keep-all}
+.cut .dy span{overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+/* 하루에 일정이 하나씩만 있는 주는 날짜와 간격을 조금 넉넉하게 */
+.ev.big{padding-top:19px}.big .dy b{font-size:30px;line-height:34px}.big .dy div{margin-bottom:8px}.big .dy i{line-height:19px}
 .nil{position:absolute;left:21px;bottom:34px;font-size:20px;font-weight:600;color:#6b5a48}
 .old{position:absolute;right:20px;bottom:6px;font-size:13px;color:#6b5a48}
 .mu{display:flex;flex-direction:column;justify-content:center}.tr{display:flex;align-items:center;min-width:0}.cv{width:60px;height:60px;flex:none;border-radius:4px;overflow:hidden}
@@ -66,7 +68,7 @@ svg{display:block;fill:currentColor}
 #wm{display:flex;align-items:center;font-size:18px;font-weight:600;white-space:nowrap}#wm svg{flex:none;width:36px;height:36px;margin:0 8px 0 10px}#wm i{font-style:normal;margin-left:12px;color:#2b5f8a}
 /* 비·눈 알림: 화면에서 가장 눈에 띄어야 한다 */
 .um{display:none;align-items:center;background:#dea73c;color:#1a1a1a}.um.on{display:flex}.a .um{padding-top:10px;padding-bottom:10px}.um svg{flex:none;margin:0 14px 0 -4px}.um b{display:block;font-size:37px;font-weight:800;line-height:1.15;white-space:nowrap}.um span{font-size:19px;font-weight:700}
-.ev{position:absolute;left:0;bottom:0;width:600px;height:156px;padding:9px 10px 0;overflow:hidden;background:#dbcfbf;display:flex}
+.ev{position:absolute;left:0;bottom:0;width:600px;height:156px;padding:9px 3px 0 16px;overflow:hidden;background:#dbcfbf;display:flex}
 .a .mu{height:156px;padding-top:8px;padding-bottom:2px;background:#2a3532;color:#fff;--ink:#fff;--dim:#a9b7b1;--rule:#55645f}.a .none{color:#fff}
 .a .bus{background:#1f4fd8;padding:36px 48px}
 .a .min{font-size:360px;margin:40px 0 0 -18px}.a .two .min{font-size:270px;margin-top:80px}
@@ -139,7 +141,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   nightStart:'23:00',nightEnd:'6:00'
 };
-var VERSION='3.2';
+var VERSION='3.3';
 var MODES=['a day','a am','a night'];
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
@@ -174,7 +176,7 @@ function autoMode(d){
 function setMode(m){
   if(m===current)return;
   current=m;document.body.className=m;
-  bus=null;busFrom=Date.now();busNext=0;busFails=0;el('bus').className='bus';
+  bus=null;busFrom=Date.now();busNext=0;busFails=0;el('bus').className='bus';paintEv();
 }
 
 // ===== 버스 =====
@@ -317,7 +319,7 @@ function paintEv(){
     if(Math.max(e.e,e.s+1)<=now)return;
     var d=new Date(e.s),k=day(e.s),z=Math.min(6,day(Math.max(e.s,e.e-1)));
     // 여러 날 이어지는 일정은 날마다 적고, 시각은 시작하는 날에만 쓴다.
-    for(i=Math.max(0,k);i<=z;i++){any=true;days[i].push('<p>'+(e.d||i!==k?'':'<i>'+d.getHours()+':'+p(d.getMinutes())+'</i>')+esc(e.t)+'</p>')}
+    for(i=Math.max(0,k);i<=z;i++){any=true;days[i].push('<p>'+(e.d||i!==k?'':'<i>'+d.getHours()+':'+p(d.getMinutes())+'</i>')+'<span>'+esc(e.t)+'</span></p>')}
   });
   for(i=0;i<7;i++){
     var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),w=d.getDay(),a=days[i],more=a.length>2;if(a.length>1)big=false;
@@ -326,7 +328,19 @@ function paintEv(){
   if(ev.at&&!any)h+='<div class="nil">이번 주는 일정이 없어요</div>';
   // 한 시간 넘게 새로 받지 못한 일정은 언제 것인지 함께 보여준다.
   if(ev.at&&now-ev.at>3600000)h+='<div class="old">'+clock(ev.at)+' 기준</div>';
-  el('ev').className=big?'ev big':'ev';html('ev',h);
+  html('ev',h);fitEv(big);
+}
+// 모든 제목이 단어 중간에서 끊기지 않고 두 줄 안에 들어가는 가장 큰 크기를 골라 똑같이 쓴다.
+var evFit='';
+function fitEv(big){
+  var e=el('ev'),w=e.clientWidth,key=w+e.shown,f;
+  if(!w||key===evFit)return;
+  evFit=key;e.className=big?'ev big':'ev';
+  var a=[].slice.call(e.querySelectorAll('span'));
+  function bad(x){return x.scrollWidth>x.clientWidth||x.offsetHeight>f*2.7}
+  for(f=18;f>=14;f-=.5){e.style.setProperty('--f',f+'px');if(!a.some(bad))return}
+  // 아주 긴 단어가 있으면 그때만 나누고 두 줄에서 줄인다.
+  e.style.setProperty('--f','15px');e.className+=' cut';
 }
 
 // ===== 사진 =====
