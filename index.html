@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="robots" content="noindex">
-<title>가족 대시보드</title><link rel="stylesheet" href="themes.css?v=6.0"><style>
+<title>가족 대시보드</title><link rel="stylesheet" href="themes.css?v=6.1"><style>
 /* iPadOS 15 Safari용. 화면 그림은 themes.js와 themes.css가 맡고, 여기에는 그 위에 뜨는 창만 있다. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#20211f;--ink:#f4f4f1;--dim:#a3a49e;--rule:#3b3d39}
@@ -64,12 +64,12 @@ svg{display:block;flex:none}.fill{fill:currentColor}b{font-weight:600}
 <div class="pop" id="wp"><div class="card"><div class="l">3시간마다 날씨</div><div id="wq"></div></div></div>
 <section class="pk" id="pk"><div class="ph1"><div class="l">무엇을 들을까요?</div><button id="px">닫기</button></div><div class="pl" id="pl"></div></section>
 <section class="pk" id="bm"><div class="ph1"><div class="l">171 노선</div><button id="bx">닫기</button></div><div id="map"><div id="ml"></div><div id="mf"><span id="mg"></span><span id="mr"></span></div></div></section>
-<div id="pv"><span class="el" id="pt"></span><button data-m="next">다음 테마</button><button data-m="bus">버스</button><button data-m="night">밤</button><button data-m="off">원래대로</button><button data-m="set">연결 설정</button><button data-m="x">닫기</button></div></div>
+<div id="pv"><span class="el" id="pt"></span><button data-m="next">다음 테마</button><button data-m="bus">버스</button><button data-m="night">밤</button><button data-m="off">원래대로</button><button data-m="move">사진 시험</button><button data-m="set">연결 설정</button><button data-m="x">닫기</button></div></div>
 <form id="set" autocomplete="off"><h1>서버 연결</h1><p>이 아이패드에만 저장됩니다. 처음 한 번만 입력하세요.</p>
 <label>웹 앱 주소<input id="su" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
 <label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form>
-<script src="themes.js?v=6.0"></script><script>
+<script src="themes.js?v=6.1"></script><script>
 // 테마 순서와 버스·밤 시간은 themes.js 맨 위 CFG에 있다.
 var CONFIG={
   busEverySec:15,               // 버스 갱신 간격(초)
@@ -79,7 +79,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   reloadAt:'4:00'               // 날마다 화면을 새로 여는 시각
 };
-var VERSION='6.0';
+var VERSION='6.1';
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
 function mins(s){var a=s.split(':');return a[0]*60+ +a[1]}
@@ -723,7 +723,7 @@ el('bx').onclick=function(){bmEnd=0;panels()};
 el('pv').onclick=function(e){
   var b=e.target.closest('button'),m=b&&b.getAttribute('data-m');if(!m)return;
   pvEnd=Date.now()+20000;
-  if(m==='next')Dash.next();else if(m==='bus'||m==='night')force(m,180000);else if(m==='off')force(null);else{pvEnd=0;if(m==='set')openSet()}
+  if(m==='next')Dash.next();else if(m==='bus'||m==='night')force(m,180000);else if(m==='off')force(null);else{pvEnd=0;if(m==='set')openSet();if(m==='move')moveTest()}
   paint();
 };
 
@@ -741,6 +741,12 @@ function fit(){
 addEventListener('resize',fit);addEventListener('scroll',function(){if(scrollY)scrollTo(0,0)});fit();setTimeout(fit,500);
 
 // ===== 연결 설정 =====
+// 움직이는 사진 시험. 누를 때만 불러오므로 평소 화면에는 영향이 없다.
+function moveTest(){
+  function run(){MotionTest({version:VERSION,ids:photos,get:phGet,open:phOpen,name:function(id){return(phInfo[id]||[])[0]||''}})}
+  if(window.MotionTest){run();return}
+  var s=document.createElement('script');s.src='motion.js?v='+VERSION;s.onload=run;s.onerror=function(){s.remove()};document.head.appendChild(s);
+}
 function openSet(){var c=load();el('su').value=c?c.url:'';el('sk').value='';el('sk').placeholder=c?'저장되어 있음 (바꿀 때만 입력)':'';el('msg').textContent='';el('set').className='on'}
 el('sc').onclick=function(){el('set').className=''};
 el('set').onsubmit=function(e){
