@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="robots" content="noindex">
-<title>가족 대시보드</title><link rel="stylesheet" href="themes.css?v=5.0"><style>
+<title>가족 대시보드</title><link rel="stylesheet" href="themes.css?v=6.0"><style>
 /* iPadOS 15 Safari용. 화면 그림은 themes.js와 themes.css가 맡고, 여기에는 그 위에 뜨는 창만 있다. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#20211f;--ink:#f4f4f1;--dim:#a3a49e;--rule:#3b3d39}
@@ -69,7 +69,7 @@ svg{display:block;flex:none}.fill{fill:currentColor}b{font-weight:600}
 <label>웹 앱 주소<input id="su" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
 <label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form>
-<script src="themes.js?v=5.0"></script><script>
+<script src="themes.js?v=6.0"></script><script>
 // 테마 순서와 버스·밤 시간은 themes.js 맨 위 CFG에 있다.
 var CONFIG={
   busEverySec:15,               // 버스 갱신 간격(초)
@@ -79,7 +79,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   reloadAt:'4:00'               // 날마다 화면을 새로 여는 시각
 };
-var VERSION='5.2';
+var VERSION='6.0';
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
 function mins(s){var a=s.split(':');return a[0]*60+ +a[1]}
@@ -185,6 +185,8 @@ function wxData(now){
   var w=wx.weather,a=wx.air,H=now.getHours(),dark=H<6||H>=19,out={temp:'–',diff:null,hi:null,lo:null,icon:'cloud',rain:'',dust:'',hourly:[],days:[],sunrise:7,sunset:18.5,note:load()?'날씨 불러오는 중':'연결 설정 필요'},i,g;
   if(w){
     out.temp=w.temp;out.hi=w.hi;out.lo=w.lo;out.icon=icon(w.code,dark);out.hourly=w.two||[];
+    // 어제와 오늘 0시~23시 기온. 날이 바뀌기 전에 받은 것은 쓰지 않는다.
+    if(w.t24&&w.y24&&dateKey(new Date(w.at))===dateKey(now)){out.today24=w.t24;out.yesterday24=w.y24}
     if(w.sunrise!=null)out.sunrise=w.sunrise;if(w.sunset!=null)out.sunset=w.sunset;
     if(old(w.at))out.note=clock(w.at)+' 기준';else{out.note='';out.diff=w.diff;out.rain=w.when||''}
     for(i=0;i<7;i++){
@@ -267,7 +269,7 @@ function phTick(now){
   var id=phQueue.shift();
   if(phA&&id===phA.id)return;
   phBusy=true;
-  phGet(id).then(function(b){return phOpen(b,id)}).then(function(f){phBusy=false;phB=f;dirty=true;if(!phA)phNext=0},function(){
+  phGet(id).then(function(b){return phOpen(b,id)}).then(function(f){phBusy=false;phB=f;dirty=true;if(shown==='film')fadeOut();if(!phA)phNext=0},function(){
     phBusy=false;phWait=Date.now()+10000;
     phCache().then(function(c){return c.delete(phKey(id))}).catch(function(){});
   });
@@ -690,7 +692,7 @@ var forceT=0;
 function force(k,ms){clearTimeout(forceT);clearTimeout(Dash._t);if(k)forceT=setTimeout(function(){force(null)},ms);Dash.force(k);dirty=true}
 
 // ===== 누르기 =====
-// 시계: 메뉴 / 기온: 3시간 날씨 / 곡 이름·음반: 음악 창 / 버스 시간: 노선도 / 사진: 다음 사진 / 1.2초 길게: 다음 테마
+// 시계: 메뉴 / 기온: 3시간 날씨 / 곡 이름·음반: 음악 창 / 버스 시간: 노선도 / 사진: 다음 사진 / 1초쯤 길게: 다음 테마
 var held=0,goNext=Dash.next;
 Dash.next=function(){held=Date.now();fadeOut();clearTimeout(forceT);goNext();shown=Dash.mode(data(new Date()));dirty=true};
 // 누른 점에서 가장 가까운 것을 고른다. 겹치면 작은 쪽.
@@ -781,7 +783,7 @@ update();document.addEventListener('visibilitychange',function(){if(!document.hi
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v')&&!el('pl').contains(e.target))e.preventDefault()},{passive:false});
 // 글꼴은 화면이 나온 뒤에 불러온다. 받지 못하면 아이패드 글꼴로 보인다.
-var FONTS=['pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css','@fontsource/nanum-myeongjo@5.3.1/400.css','@fontsource/nanum-myeongjo@5.3.1/800.css','@fontsource/black-han-sans@5.3.1/400.css','@fontsource/nanum-pen-script@5.3.1/400.css'];
+var FONTS=['pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css','@fontsource/nanum-myeongjo@5.3.1/400.css','@fontsource/nanum-myeongjo@5.3.1/800.css','@fontsource/black-han-sans@5.3.1/400.css','@fontsource/nanum-pen-script@5.3.1/400.css','@fontsource/do-hyeon@5.3.1/400.css','@fontsource/gowun-batang@5.3.1/400.css'];
 function fonts(){FONTS.splice(0).forEach(function(u){var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/'+u;l.onerror=function(){l.remove();FONTS.push(u)};document.head.appendChild(l)})}
 addEventListener('load',function(){setTimeout(fonts,100)});addEventListener('online',fonts);
 paint();

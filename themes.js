@@ -1,11 +1,11 @@
-/* 가족 대시보드 테마 11종 + 아침 버스 + 밤. 1024x768, iPadOS 15 Safari 문법만 사용.
+/* 가족 대시보드 테마 21종 + 아침 버스 + 밤. 1024x768, iPadOS 15 Safari 문법만 사용.
    Dash.mount(요소)      한 번 호출
    Dash.render(data)     데이터가 바뀔 때마다 호출 (1분에 한 번이면 충분)
    Dash.on = function(동작){}   'prev' | 'toggle' | 'next' | 'theme'
    data 형식은 demo.html의 예시를 참고 */
 (function(){
 var CFG={
-  order:['week','news','ring','calendar','board','magazine','landscape','sentence','record','scrap','poster'], // 도는 순서. 빼고 싶은 것은 지운다
+  order:['week','closet','news','score','ring','postcard','calendar','free','magazine','metro','landscape','ticket','sentence','film','record','curve','scrap','window','poster','scroll','board'], // 도는 순서. 빼고 싶은 것은 지운다
   dayStartHour:4,            // 새벽 4시에 다음 콘셉트로
   bus:{from:7,to:8},         // 평일 이 시간에는 어떤 콘셉트든 버스 화면
   night:{from:23,to:6}
@@ -119,6 +119,136 @@ function board(bus){var B=D.bus,Y='#ffc93c',G='#b9b6ac',E=ev(bus?3:5),h=b(40,34,
  if(!E.length)h+=b(404,y+16,'font-size:24px;color:'+G,'이번 주 일정 없음');
  return h+(bus?'':b(40,626,'width:944px;height:1px;background:#444'))+b(40,bus?706:656,'width:560px;font-size:21px;'+EL,song())+(bus?'':b(40,690,'width:560px;font-size:17px;color:'+G+';'+EL,artist()))+ctl(D.music?850:950,bus?704:666,bus?28:34,16)}
 
+/* ---------- 두 번째 묶음 10종 ---------- */
+function sino(n){var U='영일이삼사오육칠팔구',t=Math.floor(n/10),u=n%10;return n===0?'영':(t?(t>1?U[t]:'')+'십':'')+(u?U[u]:'')}
+function svg(h,s){return'<svg width="1024" height="768" style="left:0;top:0;'+(s||'')+'">'+h+'</svg>'}
+function nowH(){return D.now.getHours()+D.now.getMinutes()/60}
+function away(e){if(e.n>1)return e.n+'일 뒤';if(e.n===1)return'내일';if(e.t==='종일')return'오늘';var m=Math.round((hm(e.t)-nowH())*60);return m<=0?'지금 진행 중':(m>=60?Math.floor(m/60)+'시간 ':'')+(m%60?m%60+'분':'')}
+function J(a){return a.filter(Boolean).join(', ')}
+function known(){return typeof D.weather.temp==='number'}
+function rainS(){var r=D.weather.rain;return!r?'':/까지$/.test(r)?esc(r)+' 와요. ':/^(지금|곧) /.test(r)?esc(r)+(jong(r)?'이':'가')+' 와요. ':esc(r)+' 소식이 있어요. '}
+function dn(e){return e.n===0?'오늘':e.n===1?'내일':e.w+'요일'}
+function mus(x,y,w,z,g){return b(x,y,'width:'+(w-(D.music?z*3+g*2+20:z+20))+'px;font-size:20px;'+EL,song()+(D.music?' <span style="opacity:.72">'+artist()+'</span>':''))+ctl(x+w-(D.music?z*3+g*2:z),y-(z-28)/2,z,g)}
+
+/* 1 기온 곡선: 어제보다 얼마나 추운가 */
+V.curve=function(){var w=D.weather,A=w.today24,Y=w.yesterday24,ok=!!(A&&Y),d=w.diff;if(!ok)A=Y=[0,0];var x0=64,W=896,y0=372,H=196,all=A.concat(Y),mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),rg=Math.max(6,mx-mn);
+ function X(h){return x0+h/24*W}function Z(t){return y0+H-(t-mn)/rg*H}function path(a){return a.map(function(t,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Z(t).toFixed(1)}).join('')}
+ var n=nowH(),i=Math.floor(n),cur=A[i]+((A[i+1]==null?A[i]:A[i+1])-A[i])*(n-i),yst=Y[i]+((Y[i+1]==null?Y[i]:Y[i+1])-Y[i])*(n-i),g='',hi=A.indexOf(Math.max.apply(0,A)),lo=A.indexOf(Math.min.apply(0,A));
+ [0,6,12,18,24].forEach(function(h){g+='<path d="M'+X(h)+' '+(y0-14)+'V'+(y0+H+52)+'" stroke="#b7c6d0" stroke-width="1"/>'});
+ if(mn<0&&mx>0)g+='<path d="M'+x0+' '+Z(0)+'H'+(x0+W)+'" stroke="#6d8191" stroke-width="1.500" stroke-dasharray="3 5"/>';
+ g+='<path d="'+path(A)+Y.slice().reverse().map(function(t,k){return'L'+X(23-k).toFixed(1)+' '+Z(t).toFixed(1)}).join('')+'Z" fill="'+(cur<yst?'#2f6fb5':'#d6472e')+'" opacity=".13"/><path d="'+path(Y)+'" fill="none" stroke="#7b8d9c" stroke-width="3"/><path d="'+path(A)+'" fill="none" stroke="#10263c" stroke-width="6" stroke-linejoin="round"/><path d="M'+X(n)+' '+Z(cur)+'V'+Z(yst)+'" stroke="#d6472e" stroke-width="4"/><circle cx="'+X(n)+'" cy="'+Z(yst)+'" r="6" fill="#7b8d9c"/><circle cx="'+X(n)+'" cy="'+Z(cur)+'" r="12" fill="#d6472e" stroke="#e4edf1" stroke-width="4"/>';
+ var rt=n<16,E=ev(4);if(!ok)g='';
+ return ph(724,0,300,300,{vy:.5})+b(64,40,'font-size:22px',md()+' '+wd()+', '+TC())+b(60,84,'font-size:76px;font-weight:600;letter-spacing:-.05em;line-height:1.12','<div class="fl">'+(d==null?'지금은<br>'+tmp():d===0?'어제와<br>비슷해요':'어제보다<br>'+Math.abs(d)+'도 '+(d<0?'추워요':'따뜻해요'))+'</div>')+b(64,272,'font-size:20px',J([d==null?w.note:'지금 '+tmp(),hiLo(),wx2()]))+svg(g)
+ +(!ok?'':(d?b(X(n)+(rt?18:-18),(Z(cur)+Z(yst))/2-16,'font-size:22px;font-weight:600;color:#b8361f;'+(rt?'':'transform:translateX(-100%)'),Math.abs(d)+'° 차이'):'')+b(X(23)+10,Z(A[23])-14,'font-size:18px;font-weight:600','오늘')+b(X(23)+10,Z(Y[23])-14,'font-size:18px;color:#566878','어제')
+ +(Math.abs(hi-n)>2.500?b(X(hi)-20,Z(A[hi])+14,'font-size:18px',A[hi]+'°'):'')+(Math.abs(lo-n)>2.500?b(X(lo)-20,Z(A[lo])+12,'font-size:18px',A[lo]+'°'):'')
+ +[0,6,12,18].map(function(h){return b(X(h)+7,y0+H+32,'font-size:17px;color:#566878',h+'시')}).join(''))
+ +E.map(function(e,i){return b(64+i*230,634,'width:215px;font-size:20px;line-height:1.4;'+EL,'<div class="fl" style="'+EL+'"><span style="color:#566878">'+dn(e)+' '+e.t+'</span><br>'+e.title+'</div>')}).join('')+mus(64,714,896,28,22)};
+
+/* 2 옷걸이: 오늘 뭘 입고 나가나 */
+var CL={
+ '롱패딩':[170,'<path d="M58 30 30 48 8 210 36 218 44 130V318H126V130L134 218 162 210 140 48 112 30 85 44Z" fill="#27405e"/><path d="M44 92H126M44 136H126M44 180H126M44 224H126M44 268H126" stroke="#49678a" stroke-width="4"/><path d="M85 44V318" stroke="#e9c14b" stroke-width="4"/><path d="M58 30Q85 4 112 30L104 52H66Z" fill="#1b2e45"/>'],
+ '코트':[170,'<path d="M58 30 32 46 10 200 38 208 46 128 38 306H132L124 128 132 208 160 200 138 46 112 30 85 60Z" fill="#a8743f"/><path d="M58 30 85 110 112 30 100 26 85 60 70 26Z" fill="#8a5b2d"/><path d="M85 110V306" stroke="#7c5128" stroke-width="3"/><circle cx="97" cy="140" r="5" fill="#4b2f14"/><circle cx="97" cy="180" r="5" fill="#4b2f14"/>'],
+ '재킷':[160,'<path d="M54 30 30 46 10 176 36 184 42 112V212H118V112L124 184 150 176 130 46 106 30 80 56Z" fill="#4e6b4a"/><path d="M80 56V212" stroke="#dfe3c8" stroke-width="4"/><path d="M52 140H70M90 140H108" stroke="#3a5237" stroke-width="5"/>'],
+ '니트':[160,'<path d="M54 30 28 44 8 170 34 178 42 110V206H118V110L126 178 152 170 132 44 106 30Q80 50 54 30Z" fill="#c8452f"/><path d="M42 100H118M42 120H118" stroke="#f4e5cf" stroke-width="7" stroke-dasharray="8 6"/><path d="M42 198H118" stroke="#a33522" stroke-width="14"/>'],
+ '가디건':[160,'<path d="M54 30 28 44 8 170 34 178 42 110V210H118V110L126 178 152 170 132 44 106 30 80 104Z" fill="#7d6aa5"/><path d="M80 104V210" stroke="#5f4e85" stroke-width="4"/><circle cx="88" cy="130" r="4" fill="#fff"/><circle cx="88" cy="156" r="4" fill="#fff"/><circle cx="88" cy="182" r="4" fill="#fff"/>'],
+ '긴팔 셔츠':[160,'<path d="M56 30 30 44 12 170 34 176 44 106V214H116V106L126 176 148 170 130 44 104 30 80 52Z" fill="#8db7d8"/><path d="M56 30 80 60 104 30 92 24 80 40 68 24Z" fill="#fff"/><path d="M80 60V214" stroke="#fff" stroke-width="3"/>'],
+ '반팔':[160,'<path d="M54 30 14 56 28 96 44 88V204H116V88L132 96 146 56 106 30Q80 54 54 30Z" fill="#f4f1e6"/><path d="M44 118H116M44 134H116" stroke="#2f6fb5" stroke-width="7"/>'],
+ '반바지':[130,'<path d="M20 34H110L122 150H72L65 84 58 150H8Z" fill="#d9a441"/><path d="M20 34H110V48H20Z" fill="#b88428"/>'],
+ '목도리':[92,'<path d="M26 26H66V210H26Z" fill="#c8452f"/><path d="M26 60H66M26 96H66M26 132H66M26 168H66" stroke="#f4e5cf" stroke-width="9"/><path d="M30 210V228M40 210V228M52 210V228M62 210V228" stroke="#c8452f" stroke-width="5"/>'],
+ '장갑':[116,'<g fill="#e0a92e"><path id="gl" d="M14 120V62Q14 34 34 34T54 62V84L62 74Q72 68 70 82L54 120Z"/><path d="M14 124H54V146H14Z" fill="#b07f16"/><g transform="translate(48 24)"><path d="M14 120V62Q14 34 34 34T54 62V84L62 74Q72 68 70 82L54 120Z"/><path d="M14 124H54V146H14Z" fill="#b07f16"/></g></g><path d="M34 34V12M82 58V12" stroke="#57482c" stroke-width="2"/>'],
+ '털모자':[120,'<circle cx="60" cy="40" r="16" fill="#f4f1e6"/><path d="M14 112Q14 52 60 52T106 112Z" fill="#3f7a63"/><rect x="8" y="108" width="104" height="30" rx="8" fill="#f4f1e6"/><path d="M60 24V8" stroke="#57482c" stroke-width="2"/>'],
+ '우산':[90,'<path d="M45 18V250Q45 270 62 270T78 254" fill="none" stroke="#57482c" stroke-width="7" stroke-linecap="round" transform="rotate(180 45 144)"/><path d="M45 268 28 92Q45 78 62 92Z" fill="#2f6fb5"/><path d="M45 268V88" stroke="#1f4f86" stroke-width="3"/>'],
+ '마스크':[120,'<path d="M20 60Q60 40 100 60V104Q60 128 20 104Z" fill="#fff"/><path d="M20 66Q2 84 20 100M100 66Q118 84 100 100" fill="none" stroke="#fff" stroke-width="5"/><path d="M30 76H90M30 90H90" stroke="#cfd8d6" stroke-width="3"/>']};
+V.closet=function(){var w=D.weather,t=w.temp,L=!known()?[]:t<=-5?['롱패딩','니트','목도리','장갑','털모자']:t<=4?['코트','니트','목도리']:t<=11?['재킷','니트']:t<=18?['가디건','긴팔 셔츠']:t<=23?['긴팔 셔츠','반팔']:['반팔','반바지'],s='',x=70,lb='';
+ if(w.rain)L.splice(1,0,'우산');if(/나쁨/.test(w.dust))L.push('마스크');L=L.slice(0,6);var tot=L.reduce(function(a,k){return a+CL[k][0]},0),gap=Math.min(46,(884-tot)/Math.max(1,L.length-1));x=(1024-tot-gap*(L.length-1))/2;
+ L.forEach(function(k){var c=CL[k],m=x+c[0]/2,big=c[0]>=130;s+='<g transform="translate('+x+' 252)">'+(big?'<path d="M'+c[0]/2+' -26Q'+(c[0]/2+16)+' -30 '+(c[0]/2+12)+' -12L'+c[0]/2+' 4 '+(c[0]/2-34)+' 34M'+c[0]/2+' 4 '+(c[0]/2+34)+' 34" fill="none" stroke="#57482c" stroke-width="5" stroke-linecap="round"/>':'<path d="M'+(k==='우산'?45:c[0]/2)+' -26V'+(k==='우산'?20:26)+'" stroke="#57482c" stroke-width="3"/>')+c[1]+'</g>';lb+=b(x,k==='롱패딩'||k==='코트'?584:k==='우산'?536:496,'width:'+c[0]+'px;text-align:center;font-size:20px',k);x+=c[0]+gap});
+ var h=!known()?w.note:t<=-5?'롱패딩에 목도리까지':t<=4?'코트에 목도리':t<=11?'재킷 안에 니트':t<=18?'가디건 하나 걸치기':t<=23?'긴팔이면 충분해요':'가볍게 반팔';
+ return svg('<rect y="640" width="1024" height="128" fill="#9fb079"/><rect x="0" y="218" width="1024" height="12" rx="6" fill="#57482c"/>'+s)+b(48,34,'font-size:22px',md()+' '+wd())+b(45,66,'font-size:78px;letter-spacing:-.02em;line-height:1',TC(),'dh')+b(300,44,'font-size:58px;line-height:1.1',h+(w.rain?', 우산도':''),'dh')+b(302,122,'font-size:21px',J([tmp(),diffT(),hiLo(),dust()]))
+ +lb+ev(3).map(function(e,i){return b(48+i*196,662,'width:184px;font-size:20px;line-height:1.45;'+EL,'<div class="fl" style="'+EL+'">'+dn(e)+' '+e.t+'<br>'+e.title+'</div>')}).join('')+mus(656,684,320,32,22)};
+
+/* 3 기차표: 다음 일정까지 얼마나 남았나 */
+V.ticket=function(){var E=ev(),F=E[0],o=svg('<path d="M56 96H968V468H56Z" fill="#fdfcf7"/><circle cx="690" cy="96" r="17" fill="#f3b3c4"/><circle cx="690" cy="468" r="17" fill="#f3b3c4"/><path d="M690 122V444" stroke="#1d3fbb" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round"/><path d="M56 96H968V150H56Z" fill="#1d3fbb"/><circle cx="690" cy="96" r="17" fill="#f3b3c4"/>');
+ o+=b(88,106,'font-size:26px;color:#fdfcf7',md()+' '+wd(),'dh')+R(56+32,106,'font-size:26px;color:#fdfcf7','우리집','dh')+ph(716,174,228,226,{vy:.5})+b(716,412,'width:228px;font-size:18px;text-align:center;'+EL,cap('s'));
+ if(F){o+=b(88,172,'font-size:19px;color:#4b5b94','지금')+b(84,192,'font-size:104px;line-height:1.05;letter-spacing:-.02em',TC(),'dh')+svg('<path d="M352 252H396M382 236 398 252 382 268" fill="none" stroke="#e2476c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')+b(430,172,'font-size:19px;color:#4b5b94',F.n?dn(F)+' '+F.d+'일':'오늘')+b(426,192,'font-size:104px;line-height:1.05;letter-spacing:-.02em',F.t,'dh')
+  +b(86,322,'width:340px;font-size:54px;line-height:1.15;'+EL,F.title,'dh')+b(88,398,'font-size:20px;color:#4b5b94',J([tmp(),diffT(),wx2()]))+b(430,322,'font-size:'+(away(F).length>7?44:54)+'px;line-height:1.15;color:#c62d54',away(F),'dh')+(F.n||F.t==='종일'?'':b(432,398,'font-size:20px;color:#4b5b94',hm(F.t)>nowH()?'남았어요':F.e?(F.e==='24:00'?'밤 12시':F.e)+'까지':''))}
+ else o+=b(86,186,'font-size:104px;line-height:1.05',TC(),'dh')+b(88,318,'font-size:44px','이번 주는 비어 있어요','dh')+b(88,398,'font-size:20px;color:#4b5b94',J([tmp(),diffT(),wx2()]));
+ return o+E.slice(1,5).map(function(e,i){var x=56+i*232;return b(x,508,'width:216px;height:104px;background:#fdfcf7;border-top:8px solid #1d3fbb')+b(x+18,528,'font-size:19px;color:#4b5b94',e.d+'일 '+e.w+' '+e.t)+b(x+18,556,'width:184px;font-size:27px;'+EL,e.title,'dh')}).join('')+'<div style="left:0;top:0;color:#14286f">'+mus(56,672,912,34,24)+'</div>'};
+
+/* 4 노선도: 이번 주는 어떻게 흘러가나 (독립문역이 있는 3호선 색) */
+V.metro=function(){var E=ev(),o='',S=[[106,390],[340,390],[570,390],[800,390],[700,586],[460,586],[220,586]],C='#ef7c1c';
+ o+=svg('<path d="M56 390H880Q964 390 964 488T880 586H56" fill="none" stroke="'+C+'" stroke-width="20" stroke-linecap="round"/>'+S.map(function(p,i){return i?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="15" fill="#fff" stroke="#26282b" stroke-width="5"/>':'<rect x="'+(p[0]-50)+'" y="'+(p[1]-25)+'" width="100" height="50" rx="25" fill="#26282b"/>'}).join(''))+b(56,375,'width:100px;text-align:center;font-size:21px;color:#fff','오늘');
+ S.forEach(function(p,i){var q=plus(i),L=E.filter(function(e){return e.n===i}),w=(D.weather.days||[])[i]||{},x=p[0]-(i?16:50),c=isOff(q)?'#c4301c':q.getDay()===6?'#2357b0':'#26282b';
+  o+=b(x,p[1]-72,'font-size:26px;font-weight:600;color:'+c,q.getDate()+' '+DAY[q.getDay()]+(w.hi==null?'':' <span style="font-size:18px;font-weight:400;color:#62676d">'+w.hi+'° '+w.lo+'°</span>'));
+  o+=L.length?L.slice(0,2).map(function(e,j){return b(x,p[1]+30+j*(L.length>1?30:0),'width:226px;font-size:20px;line-height:1.4;'+EL,L.length>1?'<span style="color:#62676d">'+e.t+'</span> '+e.title:'<div class="fl"><span style="color:#62676d">'+e.t+'</span><br><span style="font-size:23px">'+e.title+'</span></div>')}).join('')+(L.length>2?b(x,p[1]+90,'font-size:17px;color:#62676d','외 '+(L.length-2)+'개'):''):''});
+ return o+b(56,40,'font-size:22px',md()+' '+wd())+b(51,72,'font-size:116px;font-weight:600;letter-spacing:-.055em;line-height:1',TC())+b(400,82,'font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1',tmp())+b(402,146,'font-size:20px;line-height:1.5','<div class="fl">'+diffT()+'<br>'+wx2()+'</div>')+ph(664,0,360,270,{vy:.5})+(cap('s')?b(664,190,'width:360px;height:80px','','sc'):'')+b(664,234,'width:344px;padding-left:16px;font-size:18px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8);'+EL,cap('s'))+mus(56,708,912,28,22)};
+
+/* 5 저녁 비는 날: 언제 시간이 되나 */
+V.free=function(){var E=ev(),x0=196,W=788,h0=8,y0=268,rh=56,o='',s='';function X(h){return x0+(Math.max(h0,Math.min(24,h))-h0)/16*W}
+ [8,12,16,20,24].forEach(function(h){s+='<path d="M'+X(h)+' '+(y0-8)+'V'+(y0+rh*7)+'" stroke="#1f1b10" stroke-opacity=".28" stroke-width="1.500"/>';o+=b(X(h)-(h===24?34:h===8?0:14),y0-38,'font-size:18px',h+'시')});
+ for(var i=0;i<7;i++){var q=plus(i),y=y0+i*rh,L=E.filter(function(e){return e.n===i}),tm=L.some(function(e){return e.t!=='종일'}),both=tm&&L.some(function(e){return e.t==='종일'}),pe=x0;s+='<path d="M40 '+y+'H984" stroke="#1f1b10" stroke-width="'+(i?1:4)+'"/>';o+=b(40,y+(both?3:12),'font-size:25px;'+(i?'':'font-weight:600'),(i?q.getDate():'오늘')+' '+DAY[q.getDay()]);
+  L.forEach(function(e){if(e.t==='종일'){s+='<rect x="'+X(8)+'" y="'+(y+8)+'" width="'+W+'" height="'+(rh-16)+'" fill="#1f1b10" opacity=".18"/>';o+=both?b(40,y+32,'width:150px;font-size:17px;'+EL,e.title):b(X(8)+12,y+14,'width:760px;font-size:21px;'+EL,e.title+', 종일');return}
+   var a=hm(e.t),z=e.e?hm(e.e):a+1.500;if(z<=a)z=24;var l=X(a),r=X(Math.min(24,z)),tw=e.raw.length*20+8,nx=L.filter(function(k){return k.t!=='종일'&&hm(k.t)>a}).map(function(k){return X(hm(k.t))})[0]||984,R1=r+tw+10<nx;s+='<rect x="'+l+'" y="'+(y+8)+'" width="'+Math.max(14,r-l)+'" height="'+(rh-16)+'" fill="#1f1b10"/>';
+   // 이름은 막대 오른쪽, 왼쪽, 막대 안 가운데 들어가는 곳에 쓴다
+    var rm=l-pe-20;o+=R1?b(r+10,y+14,'font-size:21px',e.title):rm>=Math.min(tw,120)&&rm>=r-l-16?'<div style="right:'+(1024-l+10)+'px;top:'+(y+14)+'px;max-width:'+rm+'px;font-size:21px;'+EL+'">'+e.title+'</div>':b(l+8,y+14,'width:'+Math.max(0,r-l-14)+'px;font-size:21px;color:#f7d53c;'+EL,e.title);pe=R1?r+tw:r})}
+ var n=nowH();if(n>=h0)s+='<path d="M'+X(n)+' '+(y0-6)+'V'+(y0+rh)+'" stroke="#d8321e" stroke-width="5"/>';
+ var fr=[];for(i=0;i<7&&fr.length<4;i++)if(!E.some(function(e){return e.n===i&&(e.t==='종일'||hm(e.t)>=17||(e.e&&hm(e.e)>18))}))fr.push(i===0?'오늘':DAY[plus(i).getDay()]);
+ return b(40,34,'font-size:22px',md()+' '+wd()+', '+TC())+b(36,70,'width:700px;font-size:62px;font-weight:600;letter-spacing:-.05em;line-height:1.15;'+EL,fr.length===0?'저녁마다 약속이 있어요':E.length?fr.join(', ')+' 저녁이 비어요':'이번 주 저녁은 다 비어요')+b(40,158,'font-size:21px',J([tmp(),diffT(),wx2()]))+ph(764,0,260,206,{vy:.5,s:'filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply'})+svg(s)+o+mus(40,700,944,30,22)};
+
+/* 6 필름: 사진이 주인공 */
+V.film=function(){var f=D.photo,g=D.photo2||f,o='',s='',i,E=ev(3),y1=34,h1=356,y2=404,h2=282;
+ [[y1,h1],[y2,h2]].forEach(function(r){s+='<rect x="0" y="'+r[0]+'" width="1024" height="'+r[1]+'" fill="#23150d"/>';for(i=0;i<27;i++)s+='<rect x="'+(8+i*38)+'" y="'+(r[0]+10)+'" width="20" height="15" rx="4" fill="#e7e4dd"/><rect x="'+(8+i*38)+'" y="'+(r[0]+r[1]-25)+'" width="20" height="15" rx="4" fill="#e7e4dd"/>'});
+ o+=svg(s)+ph(-60,y1+36,390,284,{f:g,vy:.5})+ph(342,y1+36,426,284,{vy:.5})+ph(780,y1+36,390,284,{f:g,z:D.photo2?1.5:1.9,vy:.5})
+ +svg('<path d="M352 60Q560 36 760 66 790 200 758 362 560 392 356 366 322 210 360 52" fill="none" stroke="#e3342b" stroke-width="7" stroke-linecap="round"/>');
+ var F=[[-60,'<div class="fl" style="font-size:20px">'+md()+' '+wd()+'</div>',TC(),62],[342,'',''],[780,'','']];
+ o+=b(0,y2+36,'width:330px;height:210px;background:#d9803f')+b(342,y2+36,'width:426px;height:210px;background:#d9803f')+b(780,y2+36,'width:244px;height:210px;background:#d9803f')+'<div style="left:0;top:0;color:#23150d">'+b(36,y2+58,'font-size:21px',md()+' '+wd())+b(31,y2+92,'font-size:112px;font-weight:600;letter-spacing:-.06em;line-height:1',TC())
+ +(E.length?E.map(function(e,i){return b(368,y2+65+i*56,'font-size:20px',dn(e)+' '+e.t)+b(500,y2+61+i*56,'width:256px;font-size:25px;'+EL,e.title)}).join(''):b(368,y2+112,'font-size:27px','이번 주는 비어 있어요'))+b(804,y2+52,'font-size:78px;font-weight:600;letter-spacing:-.06em;line-height:1',tmp())+b(806,y2+142,'font-size:20px;line-height:1.5','<div class="fl">'+diffT()+'<br>'+hiLo()+'<br>'+wx2()+'</div>')+'</div>'
+ return o+'<div style="left:0;top:0;color:#23150d">'+b(36,714,'width:460px;font-size:29px;color:#c4281f;'+EL,cap('l'),'pn')+mus(560,712,428,28,22)+'</div>'};
+
+/* 7 엽서: 오늘 소식을 한 장으로 */
+V.postcard=function(){var w=D.weather,E=ev(),s=(known()?'지금은 <span data-wx>'+w.temp+'도</span>예요. ':'')+(w.note?'날씨는 '+w.note+'. ':w.diff==null?'':w.diff===0?'어제와 비슷해요. ':'어제보다 '+Math.abs(w.diff)+'도 '+(w.diff<0?'추우니 따뜻하게 입어요. ':'포근해요. '))+(w.rain?rainS()+'우산 챙겨요.':'');
+ if(E[0])s+='<br>'+dn(E[0])+' '+(E[0].t==='종일'?'':E[0].t+'에 ')+E[0].title+(jong(E[0].raw)?'이':'가')+' 있어요.'+(E[1]?' 그다음은 '+(E[1].n===E[0].n?'':dn(E[1])+' ')+E[1].title+'.':'');else s+='<br>이번 주는 아무 약속도 없어요. 같이 쉬어요.';
+ var pf='',i;for(i=0;i<11;i++)pf+='<circle cx="'+(720+i*20)+'" cy="106" r="6"/><circle cx="'+(720+i*20)+'" cy="366" r="6"/>';for(i=0;i<14;i++)pf+='<circle cx="720" cy="'+(106+i*20)+'" r="6"/><circle cx="920" cy="'+(106+i*20)+'" r="6"/>';
+ return b(40,48,'width:944px;height:586px;background:#fbfbf8;box-shadow:0 8px 18px rgba(20,35,45,.3)')+svg('<path d="M536 96V590" stroke="#9aa8ae" stroke-width="2"/><rect x="720" y="106" width="200" height="260" fill="#fff" stroke="#d9dfe0"/><g fill="#fbfbf8" stroke="#cfd7d9">'+pf+'</g><rect x="728" y="114" width="184" height="244" fill="#fff"/>')+ph(736,122,168,196,{vy:.5})+b(736,324,'width:168px;font-size:18px;text-align:center;'+EL,wd())
+ +svg('<g fill="none" stroke="#2c4a63" stroke-width="3" opacity=".85" transform="rotate(-12 664 176)"><circle cx="664" cy="176" r="70"/><circle cx="664" cy="176" r="58"/><path d="M734 150q14-10 28 0t28 0 28 0M736 170q14-10 28 0t28 0 28 0M736 190q14-10 28 0t28 0 28 0"/></g>')+b(604,146,'width:120px;text-align:center;font-size:19px;line-height:1.3;color:#2c4a63;transform:rotate(-12deg)','<div class="fl">'+md()+'<br><span style="font-size:30px">'+TC()+'</span></div>','dh')
+ +b(76,88,'width:424px;font-size:41px;line-height:1.42;color:#23405a','<div class="fl" style="white-space:normal;word-break:keep-all">'+s+'</div>','pn')+(cap('s')?b(76,572,'width:424px;font-size:32px;text-align:right;color:#23405a;'+EL,cap('s'),'pn'):'')
+ +[0,1,2,3].map(function(i){var e=E[i];return b(576,442+i*44,'width:368px;height:2px;background:#9aa8ae')+(e?b(576,406+i*44,'width:368px;font-size:31px;color:#23405a;'+EL,e.d+'일 '+e.w+' '+e.t+' '+e.title,'pn'):'')}).join('')
+ +'<div style="left:0;top:0;color:#fff">'+b(38,664,'font-size:76px;font-weight:500;letter-spacing:-.055em;line-height:1',TC())+mus(420,688,564,34,24)+'</div>'};
+
+/* 8 창밖: 지금 밖은 어떤가 */
+V.window=function(){var w=D.weather,h=nowH(),sr=w.sunrise,ss=w.sunset,K=h<sr-1||h>ss+1?2:h<sr+.8||h>ss-.8?1:0,wet=w.icon==='rain',snow=w.icon==='snow',gl=(wet||snow||w.icon==='cloud'),sky=K===2?['#101a3a','#2c3b6b']:K===1?['#6a6aa5','#f2a37a']:gl?['#aebbc4','#d9e0e3']:['#5fa8d8','#cfe7f2'],hill=K===2?['#1b2750','#131c3c']:K===1?['#6e5a86','#45406e']:['#7fa3a5','#557f7c'],cold=w.temp<=0,s='',i;
+ s+='<defs><linearGradient id="wk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient><clipPath id="wc"><rect x="64" y="60" width="520" height="520"/></clipPath></defs><g clip-path="url(#wc)"><rect x="64" y="60" width="520" height="520" fill="url(#wk)"/>';
+ var p=K===2?.6:Math.max(.08,Math.min(.92,(h-sr)/(ss-sr))),cx=100+p*440,cy=K===2?150:400-Math.sin(p*Math.PI)*260;if(!gl||K===2)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(K===2?30:36)+'" fill="'+(K===2?'#f3ecd2':K===1?'#ffd9a0':'#ffe08a')+'"/>';if(K===2)for(i=0;i<30;i++)s+='<circle cx="'+(70+i*137%510)+'" cy="'+(70+i*71%230)+'" r="1.800" fill="#fff" opacity=".8"/>';
+ if(gl)s+='<g fill="#fff" opacity="'+(K===2?.25:.85)+'"><path d="M120 200a34 34 0 0 1 8-66 50 50 0 0 1 94 4 32 32 0 0 1 0 62Z"/><path d="M380 160a26 26 0 0 1 6-51 39 39 0 0 1 73 3 25 25 0 0 1 0 48Z"/></g>';
+ s+='<path d="M64 440Q190 330 330 400T584 372V580H64Z" fill="'+hill[0]+'"/><path d="M322 396V300M316 330H328V396H316ZM312 318H332V332H312Z" stroke="'+hill[0]+'" stroke-width="4" fill="'+hill[0]+'"/>';
+ [[64,470,70],[128,430,58],[182,486,80],[256,452,54],[306,500,90],[390,440,60],[446,478,72],[512,424,80]].forEach(function(r,k){s+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="180" fill="'+(k%2?hill[1]:K===2?'#0d1430':K===1?'#38345e':'#456c6b')+'"/>'+(cold?'<rect x="'+(r[0]-2)+'" y="'+(r[1]-7)+'" width="'+(r[2]+4)+'" height="9" rx="4" fill="#fff"/>':'');for(var a=0;a<2;a++)for(var c=0;c<3;c++)s+='<rect x="'+(r[0]+12+a*(r[2]-36))+'" y="'+(r[1]+18+c*28)+'" width="12" height="14" fill="'+(K&&(k+a+c)%3?'#ffd77a':'rgba(255,255,255,.22)')+'"/>'});
+ if(wet)for(i=0;i<60;i++){var rx=64+i*97%520,ry=60+i*61%500;s+='<path d="M'+rx+' '+ry+'l-7 22" stroke="#e8f2f8" stroke-width="2.500" opacity=".8"/>'}if(snow)for(i=0;i<70;i++)s+='<circle cx="'+(64+i*97%520)+'" cy="'+(60+i*61%500)+'" r="'+(2+i%3)+'" fill="#fff"/>';
+ s+='</g><g fill="none" stroke="#fffdf6" stroke-width="18"><rect x="64" y="60" width="520" height="520"/><path d="M324 60V580M64 320H584" stroke-width="12"/></g><rect x="26" y="584" width="596" height="26" rx="4" fill="#fffdf6"/><rect x="26" y="610" width="596" height="8" fill="#c9a659"/>'
+ +'<g><path d="M84 584 76 528H138L130 584Z" fill="#b5482f"/><path d="M107 528Q104 470 72 452 78 500 107 528ZM107 528Q112 460 146 446 142 496 107 528ZM107 528Q104 480 108 430 124 480 107 528Z" fill="#2f6b4a"/></g><path d="M222 546H270V570Q270 584 256 584H236Q222 584 222 570ZM270 552q16 0 16 11t-18 11" fill="#2f5f96" stroke="#2f5f96" stroke-width="2"/><path d="M236 536q-6-10 2-18t0-18M254 536q-6-10 2-18t0-18" fill="none" stroke="#fffdf6" stroke-width="3" opacity=".8"/>';
+ return svg(s)+b(376,392,'width:180px;height:192px;background:#6b4a26;box-shadow:0 5px 10px rgba(0,0,0,.35)')+ph(388,404,156,168,{vy:.48})+b(664,54,'font-size:22px',md()+' '+wd())+b(658,86,'font-size:120px;font-weight:500;letter-spacing:-.06em;line-height:1',TC())+b(664,236,'font-size:56px;font-weight:500;letter-spacing:-.04em;line-height:1',tmp())+b(666,300,'font-size:21px;line-height:1.5','<div class="fl">'+diffT()+'<br>'+hiLo()+'<br>'+wx2()+'</div>')
+ +ev(3).map(function(e,i){return b(664,424+i*74,'width:320px;font-size:19px;line-height:1.3;'+EL,'<div class="fl" style="'+EL+'"><span style="color:#6b5420">'+dn(e)+' '+e.t+'</span><br><span style="font-size:22px">'+e.title+'</span></div>')}).join('')+(cap('l')?b(48,668,'width:560px;font-size:20px;'+EL,cap('l')):'')+mus(664,668,320,34,22)};
+
+/* 9 악보: 한 주를 연주하듯 (낮은음자리표, 쉬는 날은 쉼표) */
+V.score=function(){var E=ev(),s='',o='',g=15,rows=[[0,4,304],[4,3,528]];
+ rows.forEach(function(r){var y=r[2],x0=48,x1=976,cw=80,bw=(x1-x0-cw)/r[1],i,k;for(i=0;i<5;i++)s+='<path d="M'+x0+' '+(y+i*g)+'H'+x1+'" stroke="#1d2b4a" stroke-width="1.800"/>';
+  s+='<g transform="translate('+(x0+14)+' '+y+')"><circle cx="9" cy="15" r="7" fill="#1d2b4a"/><path d="M4 12Q8-2 24 0 44 2 43 22 42 46 4 60" fill="none" stroke="#1d2b4a" stroke-width="5.500" stroke-linecap="round"/><circle cx="54" cy="8" r="4" fill="#1d2b4a"/><circle cx="54" cy="23" r="4" fill="#1d2b4a"/></g>';
+  for(k=0;k<r[1];k++){var n=r[0]+k,q=plus(n),bx=x0+cw+k*bw,L=E.filter(function(e){return e.n===n}),w=(D.weather.days||[])[n]||{};s+='<path d="M'+(bx+bw)+' '+y+'V'+(y+4*g)+'" stroke="#1d2b4a" stroke-width="2.500"/>';
+   o+=b(bx+10,y-58,'font-size:24px;color:'+(isOff(q)?'#b3341f':'#1d2b4a'),(n?q.getDate()+'일 '+DAY[q.getDay()]:'오늘')+(w.hi==null?'':' <span class="fl" style="font-size:18px;color:#57648a">'+w.hi+'° '+w.lo+'°</span>'),'gb');
+   if(!L.length)s+='<rect x="'+(bx+bw/2-15)+'" y="'+(y+g)+'" width="30" height="8" fill="#1d2b4a"/>';
+   L.slice(0,3).forEach(function(e,j,a){var t=e.t==='종일'?9:hm(e.t),st=Math.round((24-Math.max(8,t))/16*8),ny=y+st*g/2,nx=bx+34+j*(bw-50)/Math.max(1,a.length),up=st>=4;s+='<ellipse cx="'+nx+'" cy="'+ny+'" rx="11" ry="8" fill="#b3341f" transform="rotate(-20 '+nx+' '+ny+')"/><path d="M'+(nx+(up?10:-10))+' '+ny+'V'+(ny+(up?-50:50))+'" stroke="#b3341f" stroke-width="3"/>';
+    o+=a.length>1?b(bx+14,y+4*g+16+j*28,'width:'+(bw-20)+'px;font-size:19px;'+EL,'<span class="fl" style="color:#57648a">'+e.t+'</span> '+e.title,'gb'):b(nx-14,y+4*g+(st<4?26:14),'width:'+(bw-24)+'px;font-size:20px;line-height:1.35;'+EL,'<div class="fl" style="'+EL+'"><span style="font-size:18px;color:#57648a">'+e.t+'</span><br>'+e.title+'</div>','gb')})}
+  if(r[0])s+='<path d="M'+(x1-9)+' '+y+'V'+(y+4*g)+'" stroke="#1d2b4a" stroke-width="2.500"/><path d="M'+(x1-1)+' '+y+'V'+(y+4*g)+'" stroke="#1d2b4a" stroke-width="7"/>'});
+ return svg(s)+o+b(48,40,'font-size:22px',md()+' '+wd(),'gb')+b(42,68,'font-size:124px;letter-spacing:-.05em;line-height:1.1',TC(),'gb')+b(412,84,'font-size:58px;line-height:1.1;letter-spacing:-.04em',tmp(),'gb')+b(414,152,'font-size:20px;line-height:1.5','<div class="fl">'+diffT()+'<br>'+wx2()+'</div>','gb')+ph(676,32,300,184,{vy:.5})+'<div style="left:0;top:0" class="gb">'+mus(48,706,928,30,24)+'</div>'};
+
+/* 10 족자: 세로쓰기로 읽는 하루 */
+V.scroll=function(){var E=ev(4),h=D.now.getHours(),m=D.now.getMinutes(),N=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'],pd=h<6?'새벽':h<12?'오전':h<18?'오후':'저녁',H12=h%12||12,w=D.weather,t=known()?'<span data-wx>'+(w.temp<0?'영하 ':'')+sino(Math.abs(w.temp))+' 도</span>':'';
+ function kh(s){return s.replace(/(\d+)~(\d+)시/,'$1시~$2시').replace(/(\d+)시/g,function(a,b){b=+b;return(b<12?'오전 ':b<18?'오후 ':'저녁 ')+N[b%12||12]+' 시'}).replace('~','부터 ').replace(/(부터 .* 시) /,'$1까지 ')}
+ function v(r,y,s,x,c){return'<div class="'+(c||'gb')+'" style="right:'+r+'px;top:'+y+'px;writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;'+s+'">'+x+'</div>'}
+ var wl=J(w.rain?[t,kh(esc(w.rain))]:[t,diffT().replace(/(\d+)°/,function(a,b){return sino(+b)+' 도'}),dust()]),tt=pd+' '+N[H12]+' 시'+(m?' '+sino(m)+' 분':''),fs=Math.min(64,Math.floor(600/(tt.length*.9)));
+ return svg('<rect x="52" y="34" width="416" height="16" rx="8" fill="#0f1b33"/><rect x="66" y="50" width="388" height="634" fill="#e8ebe6"/><rect x="46" y="684" width="428" height="20" rx="10" fill="#0f1b33"/><circle cx="50" cy="42" r="11" fill="#c23a2b"/><circle cx="470" cy="42" r="11" fill="#c23a2b"/>')+ph(90,76,340,520,{vy:.55})+b(90,618,'width:340px;text-align:center;font-size:24px;color:#22314f;'+EL,cap('l').length>15?cap('s'):cap('l'),'gb')
+ +v(40,56,'font-size:'+fs+'px;line-height:'+(77/fs).toFixed(3)+';letter-spacing:.02em','<span data-clock>'+tt+'</span>')+v(148,56,'font-size:30px;line-height:1.3',sino(D.now.getMonth()+1).replace(/^육$/,'유').replace(/^십$/,'시')+'월 '+sino(D.now.getDate())+'일 '+wd())+v(206,56,'max-height:636px;font-size:'+(wl.replace(/<[^>]*>/g,'').length>24?26:30)+'px;line-height:1.3;'+EL,wl)
+ +(E.length?E.map(function(e,i){var a=e.t.split(':'),k=+a[0],x=e.t==='종일'?'종일':(k<12?'오전':k<18?'오후':'저녁')+' '+N[k%12||12]+' 시'+(+a[1]?' '+sino(+a[1])+' 분':'');return v(286+i*62,56,'max-height:620px;font-size:27px;line-height:1.3;'+EL,'<span style="color:#f0b9a6">'+dn(e)+' '+x+'</span>&nbsp; '+e.title)}).join(''):v(296,56,'font-size:30px','이번 주는 비어 있어요'))
+ +b(384,528,'width:34px;height:56px;background:#c23a2b;color:#fff;font-size:17px;line-height:1.3;text-align:center;padding-top:5px;border-radius:4px','<div class="fl">우리<br>집</div>','gb')+mus(520,710,464,30,22)};
+
 function pick(d){var t=new Date(d.getTime()-CFG.dayStartHour*36e5),n=Math.round(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5);return CFG.order[n%CFG.order.length]}
 function auto(){var h=D.now.getHours(),N=CFG.night,g=D.now.getDay();if(h>=N.from||h<N.to)return'night';if(h>=CFG.bus.from&&h<CFG.bus.to&&g>0&&g<6&&!isOff(D.now))return'bus';return pick(D.now)}
 function current(){return forced||auto()}
@@ -133,9 +263,9 @@ window.Dash={cfg:CFG,themes:V,pick:pick,on:null,
  auto:function(d){D=d;return auto()},mode:function(d){D=d;return current()},
  mount:function(e){root=e;e.className='dash';var tm;e.addEventListener('click',function(x){var n=x.target;while(n&&n!==e){if(n.getAttribute&&n.getAttribute('data-act')){if(Dash.on)Dash.on(n.getAttribute('data-act'));return}n=n.parentNode}});
   var sx,sy;function stop(){clearTimeout(tm)}
-  e.addEventListener('touchstart',function(x){stop();sx=x.touches[0].clientX;sy=x.touches[0].clientY;if(x.touches.length===1)tm=setTimeout(function(){Dash.next()},1200)});e.addEventListener('touchend',stop);e.addEventListener('touchcancel',stop);
+  e.addEventListener('touchstart',function(x){stop();sx=x.touches[0].clientX;sy=x.touches[0].clientY;if(x.touches.length===1)tm=setTimeout(function(){Dash.next()},900)});e.addEventListener('touchend',stop);e.addEventListener('touchcancel',stop);
   // 손가락이 조금 떨리는 것은 길게 누르기로 본다
-  e.addEventListener('touchmove',function(x){if(Math.abs(x.touches[0].clientX-sx)+Math.abs(x.touches[0].clientY-sy)>12)stop()})},
+  e.addEventListener('touchmove',function(x){if(Math.abs(x.touches[0].clientX-sx)+Math.abs(x.touches[0].clientY-sy)>16)stop()})},
  render:function(d){D=d;var k=current(),h;try{h=V[k]()}catch(x){k='week';try{h=V.week()}catch(y){h=''}if(window.console)console.error(x)}h='<section class="c '+k+'">'+h+'</section>';if(h!==last){var t=document.createElement('div'),o=root.firstChild;t.innerHTML=h;if(o&&o.className==='c '+k)sync(o,t.firstChild);else root.innerHTML=h;last=h}return k},
  force:function(k){forced=k||null;return D&&Dash.render(D)},
  next:function(){var o=CFG.order,i=o.indexOf(forced||pick(D.now));Dash.force(o[(i+1)%o.length]);clearTimeout(Dash._t);Dash._t=setTimeout(function(){Dash.force(null)},36e5)} // 길게 누르면 다음 콘셉트, 1시간 뒤 원래대로
