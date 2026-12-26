@@ -1,0 +1,16 @@
+/* 글꼴은 index.html이 나중에 불러온다. 글꼴 서버가 느려도 화면이 먼저 나온다. */
+.dash,.dash *{box-sizing:border-box;margin:0;padding:0}
+.dash{position:relative;width:1024px;height:768px;overflow:hidden;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.c{position:absolute;left:0;top:0;width:1024px;height:768px;overflow:hidden}
+.c div,.c svg{position:absolute;white-space:nowrap}.c .fl{position:static;white-space:inherit}.p{background-repeat:no-repeat}.c svg{overflow:visible}
+.my{font-family:"Nanum Myeongjo",serif}.bk{font-family:"Black Han Sans",sans-serif;font-weight:400}.pn{font-family:"Nanum Pen Script",cursive;letter-spacing:0}
+.week{background:#f4f4f1;color:#20211f;font-size:19px}
+.news{background:#e8e7e2;color:#191919}.news .r{background:#191919;right:36px}.news .col{top:596px;width:178px;border-left:1px solid #9b9a95;height:112px;padding-left:14px;font-size:15px;line-height:1.5;overflow:hidden}
+.board,.bus{background:#161616;color:#f3f1ea}.dash .rw{position:static;display:flex}.t{display:flex;align-items:center;justify-content:center;background:linear-gradient(#2c2c2b 0 49%,#000 49% 51.500%,#242423 51.500%);border-radius:4px;margin-right:3px;font-weight:500}
+.ring{background:#dbe5ec;color:#1c2740}.record{background:#d99a2b;color:#24170a}
+.scrap{background:#33503f;color:#26231e}.pp{background:#fbfaf6;box-shadow:0 6px 14px rgba(0,0,0,.35)}.tp{background:rgba(240,222,150,.8);width:96px;height:28px}
+.poster{color:#fff}.calendar{background:#cfd3cf;color:#1b1b1b}.magazine{background:#222;color:#fff}
+.sentence{background:#d8d2ea;color:#2a2150}.sentence u{text-decoration:none;border-bottom:5px solid #e5674a}
+.night{background:#000;color:#8b8378}
+.sc{background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.magazine .my{text-shadow:0 1px 10px rgba(0,0,0,.45)}
