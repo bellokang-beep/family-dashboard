@@ -79,7 +79,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   reloadAt:'4:00'               // 날마다 화면을 새로 여는 시각
 };
-var VERSION='5.0';
+var VERSION='5.1';
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
 function mins(s){var a=s.split(':');return a[0]*60+ +a[1]}
@@ -294,14 +294,39 @@ function phGet(id){
 function phOpen(blob,id){
   return new Promise(function(done,fail){
     var m=new Image(),url=URL.createObjectURL(blob);
-    m.onload=function(){m.onload=m.onerror=null;done({id:id,url:url,w:m.naturalWidth,h:m.naturalHeight})};
+    m.onload=function(){m.onload=m.onerror=null;var f={id:id,url:url,w:m.naturalWidth,h:m.naturalHeight},b=null;try{b=phFrame(m)}catch(e){}if(b)phCut(m,b,f,done);else done(f)};
     m.onerror=function(){m.onload=m.onerror=null;URL.revokeObjectURL(url);fail(new Error('사진을 열 수 없습니다'))};
     m.src=url;
   });
 }
+// 사진 둘레에 흰 테두리가 있으면 그 안쪽 범위를 찾는다. 하얀 배경 사진을 자르지 않게 네 변이 모두 흰색일 때만 테두리로 본다.
+function phFrame(m){
+  var W=m.naturalWidth,H=m.naturalHeight,k=Math.min(1,400/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),c=document.createElement('canvas'),g,d;
+  c.width=w;c.height=h;g=c.getContext('2d');g.drawImage(m,0,0,w,h);d=g.getImageData(0,0,w,h).data;c.width=c.height=0;
+  function white(n,at){for(var i=0,bad=0;i<n;i++){var j=at(i)*4;if(d[j]<248||d[j+1]<248||d[j+2]<248)if(++bad>n*.01)return false}return true}
+  function row(y){return white(w,function(i){return y*w+i})}
+  function col(x){return white(h,function(i){return i*w+x})}
+  var t=0,b=0,l=0,r=0;
+  while(t<h&&row(t))t++;if(t===h)return null;
+  while(row(h-1-b))b++;while(col(l))l++;while(col(w-1-r))r++;
+  if(Math.min(t,b)<h*.015||Math.min(l,r)<w*.015||(w-l-r)*(h-t-b)<w*h*.15)return null;
+  // 경계의 흐린 줄까지 빼려고 한 칸씩 더 들어간다.
+  return{x:Math.round((l+1)/k),y:Math.round((t+1)/k),w:Math.round((w-l-r-2)/k),h:Math.round((h-t-b-2)/k)};
+}
+function phCut(m,b,f,done){
+  var c=document.createElement('canvas');c.width=b.w;c.height=b.h;c.getContext('2d').drawImage(m,b.x,b.y,b.w,b.h,0,0,b.w,b.h);
+  c.toBlob(function(x){
+    c.width=c.height=0;
+    if(x){URL.revokeObjectURL(f.url);f.url=URL.createObjectURL(x);b.W=f.w;b.H=f.h;f.cut=b;f.w=b.w;f.h=b.h}
+    done(f);
+  },'image/jpeg',.92);
+}
 function phData(f){
   if(!f)return null;
-  var x=phInfo[f.id]||[];
+  var x=phInfo[f.id]||[],b=f.cut;
+  // 시트의 위치는 원본 기준이므로 잘라낸 사진에 맞게 옮긴다.
+  function in1(v){return Math.max(0,Math.min(1,v))}
+  if(b)x=[x[0],x[1],x[2]==null?null:in1((x[2]*b.W-b.x)/b.w),x[3]==null?null:in1((x[3]*b.H-b.y)/b.h)];
   return{url:f.url,w:f.w,h:f.h,short:x[0]||'',long:x[1]||'',fx:x[2]==null?.5:x[2],fy:x[3]==null?.5:x[3]};
 }
 function phClean(){
