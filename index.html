@@ -79,7 +79,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   reloadAt:'4:00'               // 날마다 화면을 새로 여는 시각
 };
-var VERSION='5.1';
+var VERSION='5.2';
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
 function mins(s){var a=s.split(':');return a[0]*60+ +a[1]}
@@ -352,7 +352,8 @@ function sp(method,path,body,again){
       if(r.status===401&&!again){clearTimeout(t);if(muTok===tok)muTok='';return sp(method,path,body,true)}
       if(!r.ok){
         clearTimeout(t);
-        var e=new Error('Spotify '+r.status);e.status=r.status;e.wait=+r.headers.get('Retry-After')||30;throw e;
+        var e=new Error('Spotify '+r.status);e.status=r.status;e.wait=+r.headers.get('Retry-After')||30;
+        return r.json().then(function(j){e.why=String(j&&j.error&&(j.error.reason||j.error.message)||'').slice(0,60)},function(){}).then(function(){throw e});
       }
       // 조작 명령의 답은 비어 있거나 JSON이 아닐 수 있어 읽지 않는다.
       return(method!=='GET'||r.status===204?Promise.resolve(null):r.json()).then(function(j){clearTimeout(t);return j});
@@ -419,48 +420,106 @@ function paintMu(){
 }
 el('cv').onload=function(){el('cb').className=''};
 el('cv').onerror=function(){el('cb').className='no'};
-function muTell(s){muSay=s;muSayEnd=Date.now()+8000;paintMu()}
+function muTell(s,ms){muSay=s;muSayEnd=Date.now()+(ms||8000);paintMu()}
 function muSend(method,path,body){
   muSeq++;muNext=Date.now()+10000;
   var seq=muSeq;
   return sp(method,path,body).then(function(){if(seq===muSeq)muNext=Date.now()+800},function(e){if(seq===muSeq)muNext=Date.now()+800;throw e});
 }
-function muFail(e){if(!muLogin&&e.status===404){noDev();return}muTell(muLogin?'Spotify 허락 필요 (맥에서)':e.status===403?'지금은 할 수 없는 동작이에요':'Spotify에 연결하지 못했어요')}
+function muFail(e){if(!muLogin&&e.status===404){noDev();return}muTell(muLogin?'Spotify 허락 필요 (맥에서)':e.status===403?'지금은 할 수 없는 동작이에요':e.status===400?'이 목록은 틀 수 없어요':'Spotify에 연결하지 못했어요')}
 
 // 이 페이지가 직접 재생기가 된다. 소리는 아이패드에 연결된 블루투스 스피커로 나간다.
 function sdkLoad(){
   if(!muSdk||player||window.onSpotifyWebPlaybackSDKReady)return;
   sdkSay='불러오는 중';sdkWait=Date.now()+15000;
-  window.onSpotifyWebPlaybackSDKReady=function(){
-    player=new Spotify.Player({name:'가족 대시보드',volume:1,getOAuthToken:function(cb){muToken().then(cb,function(){})}});
-    player.addListener('ready',function(x){devId=x.device_id;sdkSay='준비됨';sdkWait=0});
-    player.addListener('not_ready',function(){devId='';sdkSay='끊김'});
-    player.addListener('player_state_changed',function(){muNext=Math.min(muNext,Date.now()+500)});
-    player.addListener('autoplay_failed',function(){muTell('재생 버튼을 한 번 더 눌러 주세요')});
-    ['initialization_error','authentication_error','account_error'].forEach(function(k){
-      player.addListener(k,function(x){devId='';sdkWait=0;sdkSay=k.split('_')[0]+' '+String(x&&x.message||'').slice(0,60)});
-    });
-    player.addListener('playback_error',function(x){sdkSay='playback '+String(x&&x.message||'').slice(0,60)});
-    player.connect().then(function(ok){if(!ok){sdkWait=0;if(sdkSay==='불러오는 중')sdkSay='연결 거절'}},function(){sdkWait=0;sdkSay='연결 실패'});
-  };
+  window.onSpotifyWebPlaybackSDKReady=sdkMake;
   var c=document.createElement('script');c.src='https://sdk.scdn.co/spotify-player.js';
   c.onerror=function(){c.remove();window.onSpotifyWebPlaybackSDKReady=null;sdkWait=0;sdkSay='불러오지 못함'};
   document.head.appendChild(c);
 }
+function sdkMake(){
+  var p=player=new Spotify.Player({name:'가족 대시보드',volume:1,getOAuthToken:function(cb){muToken().then(cb,function(){})}});
+  // 버린 재생기가 뒤늦게 보내는 소식은 무시한다.
+  function on(k,f){p.addListener(k,function(x){if(p===player)f(x||{})})}
+  on('ready',function(x){devId=x.device_id;sdkSay='준비됨';sdkWait=0;sdkAt=Date.now()});
+  on('not_ready',function(x){if(!x.device_id||x.device_id===devId){devId='';sdkSay='끊김'}});
+  on('player_state_changed',function(){muNext=Math.min(muNext,Date.now()+500)});
+  on('autoplay_failed',function(){muTell('재생 버튼을 한 번 더 눌러 주세요')});
+  ['initialization_error','authentication_error','account_error'].forEach(function(k){
+    on(k,function(x){devId='';sdkWait=0;sdkSay=k.split('_')[0]+' '+String(x.message||'').slice(0,60)});
+  });
+  on('playback_error',function(x){sdkSay='playback '+String(x.message||'').slice(0,60)});
+  sdkConnect();
+}
+function sdkConnect(){
+  var p=player;
+  p.connect().then(function(ok){if(p===player&&!ok){sdkWait=0;if(!devId)sdkSay='연결 거절'}},function(){if(p===player){sdkWait=0;sdkSay='연결 실패'}});
+}
+function later(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+// 오래 켜 두면 재생기는 '준비됨'인데 Spotify 서버에서는 지워져 있을 때가 있다. 그때 다시 연결한다.
+// 같은 재생기로 먼저 해 보고, 안 되면 새로 만든다. 끝나면 기기 번호(실패하면 빈 값)를 준다.
+var sdkFixing=null,sdkFailAt=0,sdkAt=0;
+function sdkFix(){
+  if(sdkFixing)return sdkFixing;
+  function wait(n){return devId||!n?Promise.resolve(devId):later(400).then(function(){return wait(n-1)})}
+  devId='';sdkSay='다시 연결하는 중';
+  try{player.disconnect()}catch(e){}
+  sdkFixing=later(300).then(function(){sdkConnect();return wait(18)}).then(function(id){
+    if(id)return id;
+    try{player.disconnect()}catch(e){}
+    sdkMake();return wait(18);
+  }).catch(function(){return''}).then(function(id){sdkFixing=null;sdkFailAt=id?0:Date.now();if(!id&&sdkSay==='다시 연결하는 중')sdkSay='다시 연결 안 됨';return id});
+  return sdkFixing;
+}
+// 음악을 틀지 않을 때 미리 확인해서, 누르기 전에 고쳐 둔다.
+function sdkCheck(){
+  var now=Date.now(),seq=muSeq;
+  if(!player||!load()||sdkFixing||now<sdkWait||now-sdkAt<20000||mu&&mu.on)return;
+  sdkAt=now;
+  if(!devId){if(now-sdkFailAt>60000)sdkFix();return}
+  sp('GET','/devices').then(function(j){
+    if(!j||!j.devices||seq!==muSeq||mu&&mu.on||muWant)return;
+    if(!j.devices.some(function(x){return x.id===devId}))sdkFix();
+  }).catch(function(){});
+}
 // 사파리는 손가락으로 누른 바로 그 순간에만 소리를 허락하므로 모든 재생 버튼에서 먼저 부른다.
 function sdkWake(){if(player&&player.activateElement)try{player.activateElement()}catch(e){}}
 // 소리를 낼 기기: 대시보드 자신, 안 되면 아이패드의 Spotify 앱. TV나 전화기로는 보내지 않는다.
-function muTarget(){
-  if(devId)return Promise.resolve(devId);
-  // 재생기가 아직 켜지는 중이면 잠시 기다린다.
-  if(Date.now()<sdkWait)return new Promise(function(ok){setTimeout(ok,400)}).then(muTarget);
+function muTarget(app){
+  if(!app){
+    if(sdkFixing)return sdkFixing.then(function(id){return id||muTarget(true)});
+    if(devId)return Promise.resolve(devId);
+    // 재생기가 아직 켜지는 중이면 잠시 기다린다.
+    if(Date.now()<sdkWait)return later(400).then(function(){return muTarget()});
+    if(player&&Date.now()-sdkFailAt>60000)return sdkFix().then(function(id){return id||muTarget(true)});
+  }
   return sp('GET','/devices').then(function(j){
     var d=(j&&j.devices||[]).filter(function(x){return/tablet/i.test(x.type)&&!x.is_restricted})[0];
     if(d)return d.id;
-    var e=new Error('기기 없음');e.status=404;throw e;
+    var e=new Error('기기 없음');e.status=404;e.nodev=true;throw e;
   });
 }
-function muGo(body){return muTarget().then(function(id){return muSend('PUT','/play?device_id='+encodeURIComponent(id),body)})}
+// 소리를 낼 기기를 찾아 send(기기)를 보낸다. 대시보드 재생기가 서버에서 사라졌으면 다시 연결해 보내고, 그래도 안 되면 Spotify 앱으로 보낸다.
+function muOn(send,app){
+  function gone(e){return e.status===404&&!e.nodev}
+  // 막 연결된 재생기는 서버에 조금 늦게 나타나므로 몇 번 다시 보낸다.
+  function tries(id,n){return send(id).catch(function(e){if(!gone(e)||n<2)throw e;return later(1000).then(function(){return tries(id,n-1)})})}
+  return muTarget(app).then(function(id){
+    if(id!==devId)return send(id);
+    return tries(id,2).catch(function(e){
+      // 기기가 아니라 고른 목록이 없는 경우
+      if(!gone(e))throw e;
+      if(/context|uri|non.?exist/i.test(e.why||'')){e.status=400;throw e}
+      muTell('재생기를 다시 연결하는 중…',25000);
+      return sdkFix().then(function(n){if(!n)throw e;return tries(n,4)}).catch(function(x){
+        if(!gone(x))throw x;
+        devId='';sdkFailAt=Date.now();sdkSay='응답 없음'+(x.why?' '+x.why:'');
+        return muTarget(true).then(send);
+      });
+    });
+  }).catch(function(e){if(e.status===404)e.nodev=true;throw e});
+}
+function muGo(body,app){return muOn(function(id){return muSend('PUT','/play?device_id='+encodeURIComponent(id),body)},app)}
 function muStart(body){muWant=null;return muGo(body).catch(function(e){if(e.status===404)muWant={body:body,at:Date.now()};throw e})}
 // 소리를 낼 기기가 없을 때: 이유를 보여주고 Spotify 앱을 여는 버튼을 준다.
 function noDev(){
@@ -473,7 +532,7 @@ function noDev(){
 function muBack(left){
   var w=muWant;if(!w||Date.now()-w.at>300000)return;
   if(pkEnd)pkClose();muTell('트는 중…');
-  muGo(w.body).then(function(){if(muWant===w)muWant=null},function(e){
+  muGo(w.body,true).then(function(){if(muWant===w)muWant=null},function(e){
     if(muWant!==w||document.hidden)return;
     if(e.status===404&&left>1)setTimeout(function(){muBack(left-1)},2000);else muFail(e);
   });
@@ -486,9 +545,9 @@ function muAgain(){
   var b={context_uri:muLast.c};
   if(/:(album|playlist):/.test(muLast.c)&&muLast.t)b.offset={uri:muLast.t};
   return muStart(b).catch(function(e){
-    if(!b.offset||e.status===404&&!devId||e.status===401)throw e;
+    if(!b.offset||e.nodev||e.status===401)throw e;
     return muStart({context_uri:muLast.c});
-  }).catch(function(e){if(e.status===400||e.status===403||e.status===404&&devId){pkOpen();return}throw e});
+  }).catch(function(e){if(e.status===400||e.status===403||e.status===404&&!e.nodev){pkOpen();return}throw e});
 }
 el('pp').onclick=function(){
   if(!load())return;
@@ -501,10 +560,10 @@ el('pp').onclick=function(){
   }
   if(mu){mu.on=true;muPaused=0}
   muSayEnd=0;paintMu();
-  if(here){muSeq++;muNext=Date.now()+800;q=player.resume()}
+  if(here){muSeq++;muNext=Date.now()+800;q=player.getCurrentState().then(function(s){return s?player.resume():muAgain()})}
   else if(mu&&mu.pad)q=muSend('PUT','/play').catch(function(e){if(e.status!==404)throw e;return muAgain()});
   // 전화기나 컴퓨터에서 멈춰 둔 곡은 아이패드로 가져와서 튼다.
-  else if(mu)q=muTarget().then(function(id){return muSend('PUT','/me/player',{device_ids:[id],play:true})});
+  else if(mu)q=muOn(function(id){return muSend('PUT','/me/player',{device_ids:[id],play:true})});
   else{muTell('트는 중…');q=muAgain()}
   Promise.resolve(q).catch(function(e){if(was)was.on=false;muFail(e)});
 };
@@ -541,6 +600,7 @@ function pkOpen(){
   muSayEnd=0;mpEnd=0;panels();pkEnd=Date.now()+60000;el('pk').className='pk on';el('pl').scrollTop=0;
   if(pkList.length)pkDraw();else el('pl').innerHTML='<p>목록을 불러오는 중…</p>';
   if(!muSdk)muTok='';
+  sdkCheck();
   pkLoad().then(function(){if(pkEnd)pkDraw()},function(e){
     if(pkEnd&&!pkList.length)el('pl').innerHTML='<p>'+(e.status===403||muLogin?'<b>대시보드에 Spotify 사용 허락이 필요해요</b><br>아이패드의 Spotify 앱 로그인과는 별개예요.<br>맥에 열린 Spotify 화면에서 동의를 누른 뒤 다시 열어 주세요.':'목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')+'</p>';
   });
@@ -574,7 +634,7 @@ el('v').onchange=function(){
 
 // 테마의 곡 이름이나 음반 그림을 누르면 나오는 창. 볼륨과 재생목록은 여기에 있다.
 var mpEnd=0;
-function mpOpen(){if(!load())return;mpEnd=Date.now()+30000;paintMu();panels()}
+function mpOpen(){if(!load())return;sdkCheck();mpEnd=Date.now()+30000;paintMu();panels()}
 el('mx').onclick=function(){mpEnd=0;panels()};
 el('mp').onclick=function(e){if(e.target===this)mpEnd=0;else if(mpEnd)mpEnd=Date.now()+30000;panels()};
 
@@ -612,6 +672,7 @@ function paint(){
   [busTick,wxTick,evTick,phTick,muTick,paintMu,panels,notice,dawn].forEach(function(f){run(f,+now)});
   if(dirty||/am/.test(current)||shown==='record'&&mu&&mu.on&&now.getSeconds()%5===0)draw();
   if(pkEnd&&+now>pkEnd)pkClose();
+  if(now-sdkAt>600000&&!/night/.test(current))run(sdkCheck);
 }
 function draw(){
   dirty=false;
@@ -716,7 +777,7 @@ function dawn(now){
 }
 // 인터넷이 다시 연결되면 기다리지 않고 바로 새로 받는다.
 addEventListener('online',function(){var t=Date.now()+2000;wxNext=evNext=plNext=phNext=muNext=t;busNext=0;busFails=0});
-update();document.addEventListener('visibilitychange',function(){if(!document.hidden){muNext=0;update();muBack(5)}});
+update();document.addEventListener('visibilitychange',function(){if(!document.hidden){muNext=0;update();if(muWant)muBack(5);else sdkCheck()}});
 // 화면이 손가락에 끌려 움직이지 않게 한다(볼륨 막대는 제외).
 document.addEventListener('touchmove',function(e){if(e.target!==el('v')&&!el('pl').contains(e.target))e.preventDefault()},{passive:false});
 // 글꼴은 화면이 나온 뒤에 불러온다. 받지 못하면 아이패드 글꼴로 보인다.
