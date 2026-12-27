@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="robots" content="noindex">
-<title>가족 대시보드</title><link rel="stylesheet" href="themes.css?v=6.1"><style>
+<title>가족 대시보드</title><link rel="stylesheet" href="themes.css?v=6.2"><style>
 /* iPadOS 15 Safari용. 화면 그림은 themes.js와 themes.css가 맡고, 여기에는 그 위에 뜨는 창만 있다. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#20211f;--ink:#f4f4f1;--dim:#a3a49e;--rule:#3b3d39}
@@ -39,6 +39,8 @@ svg{display:block;flex:none}.fill{fill:currentColor}b{font-weight:600}
 .pl button{display:block;width:33.333%;height:auto;padding:10px;text-align:left}.pl .go{width:auto;height:56px;margin:14px 10px;padding:0 28px;background:var(--ink);color:var(--bg)}.pl .why{color:var(--dim)}.pl button *{pointer-events:none}
 .pl div{width:100%;padding-top:100%;background:var(--rule) center/cover;position:relative}.pl svg{position:absolute;left:32%;top:32%;width:36%;height:36%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .pl span{display:block;margin-top:8px;height:52px;overflow:hidden}
+.pl .hf{width:calc(50% - 20px);text-align:center;margin:8px 10px 14px;padding:0}.pl .tr{width:100%;height:68px;padding:0 10px;border-top:1px solid var(--rule)}.pl .tr span{height:auto;margin:0;line-height:27px;white-space:nowrap;text-overflow:ellipsis}.pl .tr .dim{font-size:.82em}
+#pk .l{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
 
 #map{flex:1;min-height:0;padding-bottom:24px;border-top:3px solid var(--ink);display:flex;flex-direction:column}#ml{position:relative;flex:1;margin:6px 0}#mf{display:flex;justify-content:space-between;color:var(--dim)}
@@ -69,7 +71,7 @@ svg{display:block;flex:none}.fill{fill:currentColor}b{font-weight:600}
 <label>웹 앱 주소<input id="su" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
 <label>비밀 키<input id="sk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <button id="sv" type="submit">연결 시험하고 저장</button><button id="sc" type="button">닫기</button><div id="msg"></div></form>
-<script src="themes.js?v=6.1"></script><script>
+<script src="themes.js?v=6.2"></script><script>
 // 테마 순서와 버스·밤 시간은 themes.js 맨 위 CFG에 있다.
 var CONFIG={
   busEverySec:15,               // 버스 갱신 간격(초)
@@ -79,7 +81,7 @@ var CONFIG={
   musicEverySec:5,              // 재생 중인 음악 확인 간격(초)
   reloadAt:'4:00'               // 날마다 화면을 새로 여는 시각
 };
-var VERSION='6.1';
+var VERSION='6.2';
 function el(i){return document.getElementById(i)}
 function p(n){return(n<10?'0':'')+n}
 function mins(s){var a=s.split(':');return a[0]*60+ +a[1]}
@@ -350,7 +352,7 @@ function sp(method,path,body,again){
   return muToken().then(function(tok){
     var c=new AbortController(),t=setTimeout(function(){c.abort()},10000);
     var h={Authorization:'Bearer '+tok};if(body)h['Content-Type']='application/json';
-    return fetch('https://api.spotify.com/v1'+(path.indexOf('/me/')===0?path:'/me/player'+path),{method:method,headers:h,body:body?JSON.stringify(body):undefined,signal:c.signal,credentials:'omit',cache:'no-store'}).then(function(r){
+    return fetch('https://api.spotify.com/v1'+(/^\/(me|playlists|albums)\//.test(path)?path:'/me/player'+path),{method:method,headers:h,body:body?JSON.stringify(body):undefined,signal:c.signal,credentials:'omit',cache:'no-store'}).then(function(r){
       if(r.status===401&&!again){clearTimeout(t);if(muTok===tok)muTok='';return sp(method,path,body,true)}
       if(!r.ok){
         clearTimeout(t);
@@ -383,7 +385,7 @@ function muTick(now){
     };
     // 다음에 대시보드에서 바로 이어 틀 수 있게 마지막에 듣던 목록과 곡을 기억한다.
     var cx=j&&j.context&&j.context.uri;
-    if(cx&&i&&(!muLast||muLast.c!==cx||muLast.t!==i.uri)){muLast={c:cx,t:i.uri};store('muLast',muLast)}
+    if(cx&&i&&(!muLast||muLast.c!==cx||muLast.t!==i.uri||muLast.s!==!!j.shuffle_state)){muLast={c:cx,t:i.uri,s:!!j.shuffle_state};store('muLast',muLast)}
     if(mu&&mu.on)muSayEnd=0;
     if(!mu||mu.on)muPaused=0;else if(!muPaused)muPaused=t;
     var every=CONFIG.musicEverySec*1000,left=mu&&mu.on&&i?i.duration_ms-j.progress_ms+500:every;
@@ -521,34 +523,48 @@ function muOn(send,app){
     });
   }).catch(function(e){if(e.status===404)e.nodev=true;throw e});
 }
-function muGo(body,app){return muOn(function(id){return muSend('PUT','/play?device_id='+encodeURIComponent(id),body)},app)}
-function muStart(body){muWant=null;return muGo(body).catch(function(e){if(e.status===404)muWant={body:body,at:Date.now()};throw e})}
+// mix: true 섞어 듣기, false 순서대로, 'skip' 곡 수를 몰라 섞은 뒤 한 곡 넘김, 없으면 그대로 둔다.
+function muGo(body,app,mix){return muOn(function(id){return muSend('PUT','/play?device_id='+encodeURIComponent(id),body).then(function(){if(mix!=null)muMix(id,mix,3)})},app)}
+function muMix(id,mix,n){
+  var seq=muSeq,q='device_id='+encodeURIComponent(id);
+  later(700).then(function(){if(seq===muSeq)return sp('PUT','/shuffle?state='+!!mix+'&'+q).then(function(){if(mix==='skip'&&seq===muSeq)return muSend('POST','/next?'+q)})}).catch(function(e){if(n>1&&e.status===404&&seq===muSeq)muMix(id,mix,n-1)});
+}
+function muStart(body,mix){muWant=null;return muGo(body,false,mix).catch(function(e){if(e.status===404)muWant={body:body,mix:mix,at:Date.now()};throw e})}
 // 소리를 낼 기기가 없을 때: 이유를 보여주고 Spotify 앱을 여는 버튼을 준다.
 function noDev(){
   if(/night/.test(current)){muTell('재생기가 연결되지 않았어요');return}
   var eme=[typeof MediaSource!=='undefined'?1:0,navigator.requestMediaKeySystemAccess?1:0,typeof WebKitMediaKeys!=='undefined'?1:0,navigator.standalone?1:0].join('');
-  muSayEnd=0;mpEnd=0;panels();pkEnd=Date.now()+90000;el('pk').className='pk on';
+  pkIn=null;pkHead();muSayEnd=0;mpEnd=0;panels();pkEnd=Date.now()+90000;el('pk').className='pk on';
   el('pl').innerHTML='<p><b>대시보드 재생기가 켜지지 않았어요</b><br>아래 버튼으로 Spotify 앱을 연 뒤 대시보드로 돌아오면 '+(muWant?'고른 노래가 나와요.':'재생할 수 있어요.')+'</p><button class="go" data-app="1">Spotify 앱 열기</button><p class="why">이유: '+esc(sdkSay)+' ('+eme+')</p>';
 }
 // Spotify 앱을 열고 돌아오면 기다리던 노래를 튼다. 앱이 기기 목록에 늦게 나타날 수 있어 몇 번 다시 한다.
 function muBack(left){
   var w=muWant;if(!w||Date.now()-w.at>300000)return;
   if(pkEnd)pkClose();muTell('트는 중…');
-  muGo(w.body,true).then(function(){if(muWant===w)muWant=null},function(e){
+  muGo(w.body,true,w.mix).then(function(){if(muWant===w)muWant=null},function(e){
     if(muWant!==w||document.hidden)return;
     if(e.status===404&&left>1)setTimeout(function(){muBack(left-1)},2000);else muFail(e);
   });
 }
-function muLiked(){return sp('GET','/me/tracks?limit=50').then(function(j){return muStart({uris:(j.items||[]).map(function(x){return x.track&&x.track.uri}).filter(Boolean)})})}
+// 좋아요 표시한 곡은 한 번에 50곡씩 튼다. 섞을 때는 아무 데서나 50곡을 가져와 섞는다.
+function muLiked(mix,at){
+  function get(n){return sp('GET','/me/tracks?limit=50&offset='+n)}
+  return get(mix?0:at||0).then(function(j){return mix&&j.total>50?get(Math.floor(Math.random()*(j.total-49))):j}).then(function(j){
+    var a=(j.items||[]).map(function(x){x=x.item||x.track;return x&&x.uri}).filter(Boolean);
+    if(mix)for(var i=a.length-1;i>0;i--){var k=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[k];a[k]=t}
+    return muStart({uris:a},false);
+  });
+}
 // 마지막에 듣던 목록을 그 곡부터 튼다. 기억이 없거나 틀 수 없으면 목록을 연다.
 function muAgain(){
   if(!muLast){pkOpen();return Promise.resolve()}
-  if(muLast.liked)return muLiked();
+  if(muLast.liked)return muLiked(muLast.s);
+  var mix=muLast.s==null?null:!!muLast.s;
   var b={context_uri:muLast.c};
   if(/:(album|playlist):/.test(muLast.c)&&muLast.t)b.offset={uri:muLast.t};
-  return muStart(b).catch(function(e){
+  return muStart(b,mix).catch(function(e){
     if(!b.offset||e.nodev||e.status===401)throw e;
-    return muStart({context_uri:muLast.c});
+    return muStart({context_uri:muLast.c},mix);
   }).catch(function(e){if(e.status===400||e.status===403||e.status===404&&!e.nodev){pkOpen();return}throw e});
 }
 el('pp').onclick=function(){
@@ -581,25 +597,62 @@ function pkLoad(){
     r=r.map(function(x){return Array.isArray(x)?x:[]});
     var out=[{liked:true,name:'좋아요 표시한 곡'}],seen={},recent=0,lists={};
     function add(x){if(x.c&&!seen[x.c]){seen[x.c]=1;out.push(x);return true}}
-    r[1].forEach(function(p){if(p)lists[p.uri]={c:p.uri,name:p.name,img:pkImg(p.images)}});
+    r[1].forEach(function(p){if(p)lists[p.uri]={c:p.uri,name:p.name,n:(p.items||p.tracks||{}).total,img:pkImg(p.images)}});
     // 최근에 들은 앨범과 목록 6개를 맨 앞에 둔다.
     r[0].forEach(function(x){
       var c=x.context&&x.context.uri,a=x.track&&x.track.album;
       if(!c||recent>=6)return;
-      if(lists[c]?add(lists[c]):/:album:/.test(c)&&a&&add({c:c,name:a.name,img:pkImg(a.images)}))recent++;
+      if(lists[c]?add(lists[c]):/:album:/.test(c)&&a&&add({c:c,name:a.name,n:a.total_tracks,img:pkImg(a.images)}))recent++;
     });
     r[1].forEach(function(p){if(p)add(lists[p.uri])});
-    r[2].forEach(function(x){var a=x.album;if(a)add({c:a.uri,name:a.name,img:pkImg(a.images)})});
+    r[2].forEach(function(x){var a=x.album;if(a)add({c:a.uri,name:a.name,n:a.total_tracks,img:pkImg(a.images)})});
     pkList=out;pkAt=Date.now();
   });
 }
+function pkHead(){el('pk').querySelector('.l').textContent=pkIn?pkIn.name:'무엇을 들을까요?';el('px').textContent=pkIn?'뒤로':'닫기'}
 function pkDraw(){
+  if(pkIn)return;
   el('pl').innerHTML=pkList.map(function(x,k){
     return'<button data-k="'+k+'"><div'+(x.img?' style="background-image:url(&quot;'+esc(encodeURI(x.img))+'&quot;)"':'')+'>'+(x.img?'':'<svg viewBox="0 0 24 24"><path d="M12 21 3.500 12.500a5.300 5.300 0 0 1 8.500-6 5.300 5.300 0 0 1 8.500 6z"/></svg>')+'</div><span>'+esc(x.name)+'</span></button>';
   }).join('');
 }
+// 고른 목록 안의 곡. 아래로 내리면 이어서 불러온다.
+var pkIn=null,pkOff=0,pkBusy=false,pkTop=0;
+function pkShow(x){
+  pkTop=el('pl').scrollTop;pkIn=x;pkOff=0;pkBusy=false;pkEnd=Date.now()+60000;pkHead();
+  el('pl').innerHTML='<button class="go hf" data-go="mix">섞어 듣기</button><button class="go hf" data-go="all">처음부터</button><p id="pw">곡을 불러오는 중…</p>';el('pl').scrollTop=0;
+  pkMore();
+}
+function pkMore(){
+  var x=pkIn;if(!x||pkBusy||pkOff<0)return;
+  var m=/^spotify:(album|playlist):(\w+)/.exec(x.c||''),path=x.liked?'/me/tracks':m&&(m[1]==='album'?'/albums/'+m[2]+'/tracks':'/playlists/'+m[2]+'/items');
+  if(!path)return;
+  pkBusy=true;
+  sp('GET',path+'?limit=50&offset='+pkOff).then(function(j){
+    if(pkIn!==x)return;
+    var h='',a=j&&j.items||[],from=pkOff;
+    a.forEach(function(t,i){t=t&&(t.item||t.track||t);if(t&&t.name)h+='<button class="tr" data-p="'+(from+i)+'"><span>'+esc(t.name)+'</span><span class="dim">'+esc((t.artists||[]).map(function(y){return y.name}).join(', ')||t.show&&t.show.name||'')+'</span></button>'});
+    if(j&&j.total!=null)x.n=j.total;
+    pkOff=a.length&&from+a.length<(j.total||0)?from+a.length:-1;pkBusy=false;
+    var w=el('pw');if(w)w.remove();
+    el('pl').insertAdjacentHTML('beforeend',h||(from?'':'<p>이 목록에는 곡이 없어요.</p>'));
+  }).catch(function(e){
+    if(pkIn!==x)return;pkBusy=false;pkOff=pkOff?pkOff:-1;
+    // 다른 사람이 만든 목록은 Spotify가 곡 이름을 알려 주지 않는다. 그래도 틀 수는 있다.
+    var w=el('pw');if(w)w.textContent=e.status===403||e.status===404?'이 목록은 Spotify가 곡 이름을 알려 주지 않아요. 위의 두 버튼으로 들을 수 있어요.':'곡을 불러오지 못했어요. 위의 두 버튼으로는 들을 수 있어요.';
+  });
+}
+function pkPlay(go,at){
+  var x=pkIn,mix=go==='mix',q;if(!x)return;
+  sdkWake();pkClose();muTell('트는 중…');
+  muLast=x.liked?{liked:true,s:mix}:{c:x.c,s:mix};store('muLast',muLast);
+  if(x.liked)q=muLiked(mix,at);
+  else if(mix)q=x.n>0?muStart({context_uri:x.c,offset:{position:Math.floor(Math.random()*x.n)}},true).catch(function(e){if(e.nodev||e.status===401)throw e;return muStart({context_uri:x.c},'skip')}):muStart({context_uri:x.c},'skip');
+  else q=muStart({context_uri:x.c,offset:{position:at||0}},false);
+  q.catch(muFail);
+}
 function pkOpen(){
-  muSayEnd=0;mpEnd=0;panels();pkEnd=Date.now()+60000;el('pk').className='pk on';el('pl').scrollTop=0;
+  pkIn=null;pkHead();muSayEnd=0;mpEnd=0;panels();pkEnd=Date.now()+60000;el('pk').className='pk on';el('pl').scrollTop=0;
   if(pkList.length)pkDraw();else el('pl').innerHTML='<p>목록을 불러오는 중…</p>';
   if(!muSdk)muTok='';
   sdkCheck();
@@ -607,17 +660,15 @@ function pkOpen(){
     if(pkEnd&&!pkList.length)el('pl').innerHTML='<p>'+(e.status===403||muLogin?'<b>대시보드에 Spotify 사용 허락이 필요해요</b><br>아이패드의 Spotify 앱 로그인과는 별개예요.<br>맥에 열린 Spotify 화면에서 동의를 누른 뒤 다시 열어 주세요.':'목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')+'</p>';
   });
 }
-function pkClose(){pkEnd=0;el('pk').className='pk';el('pl').innerHTML=''}
+function pkClose(){pkEnd=0;pkIn=null;el('pk').className='pk';el('pl').innerHTML=''}
 el('lb').onclick=function(){if(!load())return;sdkWake();if(pkEnd)pkClose();else pkOpen()};
-el('px').onclick=pkClose;
-el('pl').onscroll=function(){if(pkEnd)pkEnd=Date.now()+60000};
+el('px').onclick=function(){if(!pkIn){pkClose();return}pkIn=null;pkHead();pkDraw();pkEnd=Date.now()+60000;el('pl').scrollTop=pkTop};
+el('pl').onscroll=function(){if(!pkEnd)return;pkEnd=Date.now()+60000;if(pkIn&&this.scrollHeight-this.scrollTop-this.clientHeight<600)pkMore()};
 el('pl').onclick=function(e){
   var b=e.target.closest('button');if(b&&b.getAttribute('data-app')){location.href='spotify://';return}
-  var x=b&&pkList[+b.getAttribute('data-k')];
-  if(!x)return;
-  sdkWake();pkClose();muTell('트는 중…');
-  muLast=x.liked?{liked:true}:{c:x.c};store('muLast',muLast);
-  (x.liked?muLiked():muStart({context_uri:x.c})).catch(muFail);
+  if(!b)return;
+  if(pkIn){pkPlay(b.getAttribute('data-go'),+b.getAttribute('data-p')||0);return}
+  var x=pkList[+b.getAttribute('data-k')];if(x)pkShow(x);
 };
 function muSkip(way){
   sdkWake();

@@ -268,6 +268,8 @@ window.Dash={cfg:CFG,themes:V,pick:pick,on:null,
   e.addEventListener('touchmove',function(x){if(Math.abs(x.touches[0].clientX-sx)+Math.abs(x.touches[0].clientY-sy)>16)stop()})},
  render:function(d){D=d;var k=current(),h;try{h=V[k]()}catch(x){k='week';try{h=V.week()}catch(y){h=''}if(window.console)console.error(x)}h='<section class="c '+k+'">'+h+'</section>';if(h!==last){var t=document.createElement('div'),o=root.firstChild;t.innerHTML=h;if(o&&o.className==='c '+k)sync(o,t.firstChild);else root.innerHTML=h;last=h}return k},
  force:function(k){forced=k||null;return D&&Dash.render(D)},
- next:function(){var o=CFG.order,i=o.indexOf(forced||pick(D.now));Dash.force(o[(i+1)%o.length]);clearTimeout(Dash._t);Dash._t=setTimeout(function(){Dash.force(null)},36e5)} // 길게 누르면 다음 콘셉트, 1시간 뒤 원래대로
+ _bag:[],
+ // 길게 누르면 무작위 테마. 다 한 번씩 나오기 전에는 같은 테마를 다시 내지 않는다.
+ next:function(){var c=forced||pick(D.now),g=Dash._bag,k;if(!g.length||g.length===1&&g[0]===c){g=Dash._bag=CFG.order.filter(function(x){return x!==c});for(var i=g.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));k=g[i];g[i]=g[j];g[j]=k}}k=g.pop();if(k===c)k=g.pop();Dash.force(k||c);clearTimeout(Dash._t);Dash._t=setTimeout(function(){Dash.force(null)},36e5)} // 1시간 뒤 원래대로
 };
 })();
