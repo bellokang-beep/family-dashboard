@@ -256,6 +256,7 @@ function current(){return forced||auto()}
 function sync(a,b){var i,x,y,n,A,B=b.attributes;
  for(i=0;i<B.length;i++)if(a.getAttribute(B[i].name)!==B[i].value)a.setAttribute(B[i].name,B[i].value);
  for(i=a.attributes.length-1;i>=0;i--)if(!b.hasAttribute(a.attributes[i].name))a.removeAttribute(a.attributes[i].name);
+ if(a.className==='p'&&!b.firstChild)return; // 사진 칸 안의 움직이는 층은 그대로 둔다
  A=a.childNodes;B=[].slice.call(b.childNodes);for(i=0;i<B.length;i++){x=A[i];y=B[i];if(!x)a.appendChild(y);else if(x.nodeName!==y.nodeName||x.nodeType!==y.nodeType)a.replaceChild(y,x);else if(x.nodeType===1)sync(x,y);else if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue}
  while(a.childNodes.length>B.length)a.removeChild(a.lastChild)}
 var last='';
